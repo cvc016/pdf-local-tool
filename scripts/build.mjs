@@ -436,7 +436,7 @@ out.push(['privacy/index.html', layout({ slug: 'privacy', title: `隱私權政�
 <h2>2. 本站目前收集的資料</h2>
 <p>本站是放在 GitHub Pages 的靜態網站，${ADS ? '<strong>不使用任何分析或追蹤工具</strong>，但會載入 Google AdSense 廣告程式（見第 4 節）。' : '目前<strong>不使用 Cookie、不使用任何分析或追蹤工具，也不載入第三方腳本</strong>。'}與一般網站相同，主機服務商 GitHub 可能為了安全與維運記錄連線資訊（例如 IP 位址、瀏覽器類型），相關處理請參考 <a href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 隱私聲明</a>。</p>
 <h2>3. 本機儲存（localStorage）</h2>
-<p>本站的工具不會把您的檔案或文字存進瀏覽器。唯一會寫入 localStorage 的是預留的「移除廣告」授權功能（目前尚未開放購買）：日後若您啟用，授權碼與啟用狀態只會儲存在您的裝置上，清除瀏覽器的網站資料即可刪除。圖片壓縮工具第一次使用時，會從本站下載壓縮引擎（WebAssembly 檔案），瀏覽器可能把它快取起來，這些檔案不含任何個人資料。</p>
+<p>本站的工具不會把您的檔案或文字存進瀏覽器。若日後您選擇啟用「移除廣告」功能，授權碼與啟用狀態只會儲存在您的裝置上，清除瀏覽器的網站資料即可刪除。圖片壓縮工具第一次使用時，會從本站下載壓縮引擎（WebAssembly 檔案），瀏覽器可能把它快取起來，這些檔案不含任何個人資料。</p>
 <h2>4. 廣告與第三方 Cookie（Google AdSense）</h2>
 <p>${ADS ? '為了維持免費營運，本站使用 Google AdSense 在頁面中顯示一個固定的橫幅廣告版位' : '本站目前沒有任何廣告。我們計畫使用 Google AdSense 在頁面中顯示一個固定的橫幅廣告版位'}，不使用彈出式視窗、插頁式或覆蓋畫面的廣告，也不會放在工具與下載按鈕旁邊。${ADS ? '' : '啟用後適用以下說明：'}</p>
 <ul>
@@ -485,8 +485,9 @@ out.push(['extension-privacy/index.html', layout({ slug: 'extension-privacy', ti
 out.push(['about/index.html', layout({ slug: 'about', title: `關於我們｜${BRAND}`, desc: `關於 ${BRAND} 與 Waiting Studio：誰在維護這個網站、工具怎麼開發與測試、教學文章怎麼寫，以及聯絡與回報問題的方式。`, h1: `關於 ${BRAND}`, lead: '', badge: false,
   ld: [crumbs('關於我們', 'about'), { '@context': 'https://schema.org', '@type': 'AboutPage', name: `關於我們｜${BRAND}`, url: `${BASE}about/`, inLanguage: 'zh-TW', publisher: { '@type': 'Organization', name: 'Waiting Studio', url: BASE, email: CONTACT } }],
   main: `<article class="card prose">
-<h2>誰在維護這個網站</h2>
-<p>${BRAND}（waitingstudio.com）由 Waiting Studio 製作與維護。Waiting Studio 是台灣的小型個人工作室，製作簡單、尊重隱私的實用工具；除了這個網站，也發行同樣本機處理的 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Chrome 擴充功能「Waiting PDF 本機工具」</a>。網站在 2026 年 10 月上線，目前提供 ${toolPages.length} 個工具與 ${posts.length} 篇教學文章。</p>
+<h2>關於 Waiting Studio</h2>
+<p>${BRAND}（waitingstudio.com）由 Waiting Studio 製作與維護。Waiting Studio 是台灣的小型個人工作室，專注於製作簡單、尊重隱私的線上工具。我們相信實用的工具不該以犧牲使用者隱私為代價：所有檔案處理都在您的瀏覽器中完成，不會上傳到任何伺服器，也不會被我們或第三方取得。程式碼公開在 <a href="${REPO}" rel="noopener">GitHub</a>，任何人都可以檢視與驗證。</p>
+<p>除了這個網站，我們也發行同樣採用本機處理的 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Chrome 擴充功能「Waiting PDF 本機工具」</a>。網站在 2026 年 10 月上線，目前提供 ${toolPages.length} 個工具與 ${posts.length} 篇教學文章。</p>
 <h2>為什麼做這個網站</h2>
 <p>報帳、申請補助、投履歷、租屋時，最常要處理的正是身分證影本、薪資單、合約這類敏感文件；但多數線上 PDF 工具都要先把檔案上傳到對方的伺服器。我們想做一組「打開網頁就能用、檔案不離開裝置」的工具，所以整個網站是靜態網頁，所有處理都在您的瀏覽器中進行，原始碼公開在 <a href="${REPO}" rel="noopener">GitHub</a>，誰都可以檢查。</p>
 <h2>工具怎麼開發與測試</h2>
@@ -509,7 +510,9 @@ out.push(['contact/index.html', layout({ slug: 'contact', title: `聯絡我們�
     mainEntity: { '@type': 'Organization', name: BRAND, url: BASE, email: CONTACT } }],
   main: `<article class="card prose">
 <h2>電子郵件</h2>
-<p>任何問題、錯誤回報、功能建議、合作邀約，或「移除廣告」授權相關問題，請來信：<a href="mailto:${CONTACT}"><strong>${CONTACT}</strong></a>。我們通常會在 3 個工作天內回覆。</p>
+<p>任何問題、錯誤回報、功能建議、合作邀約，或「移除廣告」授權相關問題，請來信：</p>
+<p style="text-align:center;margin:1.5em 0"><a href="mailto:${CONTACT}" class="btn primary lg">寄信到 ${CONTACT}</a></p>
+<p>我們通常會在 3 個工作天內回覆。</p>
 <h2>回報問題時請提供</h2>
 <ul>
 <li>使用的工具（例如「PDF 合併」）與操作步驟。</li>
@@ -543,7 +546,7 @@ out.push(['terms/index.html', layout({ slug: 'terms', title: `使用條款｜${B
 <h2>3. 免責聲明</h2>
 <p>本站依「現況」提供，不保證完全沒有錯誤或永遠可用。對於因使用或無法使用本站所造成的資料遺失或其他損害，在法律允許的範圍內，本站不負賠償責任。</p>
 <h2>4. 廣告與移除廣告</h2>
-<p>本站透過 Google AdSense 顯示固定橫幅廣告，不使用彈出式或插頁式廣告。廣告內容由 Google 提供，本站不為廣告主的商品或服務背書。付費移除廣告的功能目前尚未開放；開放時會更新本條款。廣告與 Cookie 的說明請見 <a href="../privacy/">隱私權政策</a>。</p>
+<p>本站透過 Google AdSense 顯示固定橫幅廣告，不使用彈出式或插頁式廣告。廣告內容由 Google 提供，本站不為廣告主的商品或服務背書。另提供一次付費即可移除廣告的選項，詳見 <a href="../remove-ads/">移除廣告</a>。廣告與 Cookie 的說明請見 <a href="../privacy/">隱私權政策</a>。</p>
 <h2>5. 智慧財產權</h2>
 <p>本站網頁內容與教學文章著作權屬 Waiting Studio 所有；程式碼依 MIT 授權公開於 <a href="${REPO}" rel="noopener">GitHub</a>，使用的第三方函式庫依其各自授權（見 <a href="../THIRD_PARTY_LICENSES.txt">第三方授權</a>）。</p>
 <h2>6. 條款變更與準據法</h2>
@@ -551,9 +554,9 @@ out.push(['terms/index.html', layout({ slug: 'terms', title: `使用條款｜${B
 </article>` })]);
 
 // Remove ads (license key unlock)
-out.push(['remove-ads/index.html', layout({ slug: 'remove-ads', title: `移除廣告｜${BRAND}`, desc: `購買 ${BRAND} 移除廣告授權後，貼上授權碼即可在此裝置隱藏廣告版位。`, h1: '移除廣告', lead: '一次購買，貼上授權碼即可在此瀏覽器隱藏廣告版位。', badge: false, noindex: true, js: 'unlock.js',
+out.push(['remove-ads/index.html', layout({ slug: 'remove-ads', title: `移除廣告｜${BRAND}`, desc: `在此輸入 ${BRAND} 授權碼即可在此裝置隱藏廣告版位。`, h1: '移除廣告', lead: '輸入授權碼即可在此瀏覽器隱藏廣告版位。', badge: false, noindex: true, js: 'unlock.js',
   main: `<div class="card">
-<p><strong>付費移除廣告目前尚未開放購買。</strong>開放前本頁無法驗證授權碼；開放時會在 <a href="../about/">關於我們</a> 公告。</p>
+<p>本頁為輸入授權碼以移除廣告的功能頁面。若您持有授權碼，請在下方輸入並驗證；授權相關問題請來信 <a href="mailto:${CONTACT}">${CONTACT}</a> 詢問。</p>
 <form id="unlockForm" class="opts" autocomplete="off">
   <label for="licenseKey" style="display:block">授權碼</label>
   <input id="licenseKey" type="text" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" spellcheck="false">
