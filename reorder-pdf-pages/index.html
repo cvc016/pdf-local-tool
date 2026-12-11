@@ -54,6 +54,9 @@
 <ul><li><strong>雙面掃描順序錯亂：</strong>先掃完正面、再掃背面時，背面通常是倒序，可先用「反轉順序」，再微調位置。</li>
 <li><strong>把多個檔案合併後再排序：</strong>先用 <a href="../merge-pdf/">PDF 合併</a> 合成一個檔案，再到本頁調整頁面順序。</li>
 <li><strong>只想移除幾頁：</strong>可以在本頁按 🗑，或使用專門的 <a href="../delete-pdf-pages/">刪除 PDF 頁面</a>。</li></ul>
+    <h2>為什麼雙面掃描會順序亂掉？</h2>
+<p>多數事務機的雙面掃描是這樣運作的：先掃完所有頁面的正面（第 1、3、5、7 頁），然後把整疊紙翻面重新放入，再掃所有背面（第 2、4、6、8 頁）。但重新放入時，第 8 頁的背面會先進去，所以背面的順序是 8、6、4、2，變成倒序。</p>
+<p>掃描完的 PDF 順序就會是：1、3、5、7（正面）接 8、6、4、2（背面），完全錯亂。有些掃描器或 App 會自動交錯排好，但多數不會。遇到這種情況，可以先用「反轉順序」把背面的 8、6、4、2 轉成 2、4、6、8，然後手動把它們拖到正確位置（2 拖到 1 之後、4 拖到 3 之後⋯⋯）。若頁數很多，也可以分兩次處理：先把正面和背面用 <a href="../split-pdf/">PDF 分割</a> 拆開，分別排好順序，再用 <a href="../merge-pdf/">PDF 合併</a> 交錯合併。</p>
   </article>
   <aside class="ad-slot ad-live" data-ad-slot="article-banner" aria-label="廣告"><ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-8133376999866232" data-ad-slot="2128660140"></ins></aside>
   <article class="card prose">
