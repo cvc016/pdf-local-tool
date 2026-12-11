@@ -45,6 +45,22 @@
     <ol class="steps"><li>把文章貼到上方的文字框，或直接在裡面輸入。</li><li>下方會即時顯示字數、中文字、英文單字、字元數等統計。</li><li>依需求參考對應的數字：例如作業看「字數」，有字元上限的系統看「字元數」。</li><li>需要的話按「複製統計結果」，或按「清除文字」重新開始。</li></ol>
     <h2>「字數」和「字元數」差在哪？</h2>
 <p>中文的「字數」通常指中文字的數量，英文則是單字數；「字元數」則是每一個字母、標點、空白都算 1。例如「Hello 世界！」字數是 3（1 個英文單字＋2 個中文字），不含空白的字元數是 8。學校作業、比賽徵文多半以字數計算，簡訊、表單欄位、程式資料庫的限制則多半是字元數或位元組。不同軟體對標點與數字的算法略有不同，若有嚴格上限，建議預留一點空間。整理好的文章要做成 PDF 繳交，可以搭配 <a href="../merge-pdf/">PDF 合併</a> 與 <a href="../add-page-numbers-to-pdf/">PDF 加頁碼</a>。</p>
+    <h2>不同軟體算出來的字數為什麼不一樣？</h2>
+<p>Microsoft Word、Google 文件、本站工具，對於中文字的計算結果通常接近，但在以下情況會有差異：</p>
+<ul>
+<li><strong>全形與半形符號：</strong>「！」（全形驚嘆號）與「!」（半形驚嘆號）看起來很像，Word 可能把全形算成一個字、半形不算，本站則一律視為標點符號，不計入主要字數。</li>
+<li><strong>數字與英文混雜：</strong>「iOS 17」或「COVID-19」這種文字，Word 算成一個單字，本站可能拆成多個部分。</li>
+<li><strong>網址與 Email：</strong>Word 把整個網址視為一個字，本站可能把它拆開算。</li>
+<li><strong>Emoji 與特殊符號：</strong>「😀」或「©」，各軟體處理方式不同。</li>
+</ul>
+<p>若繳交作業或投稿有明確字數上限，建議用對方指定的軟體確認（例如對方說「用 Word 計算」，就以 Word 為準），並預留 5–10 字的空間，避免因為算法差異而超過限制。</p>
+    <h2>什麼情況該看「字數」，什麼情況看「字元數」？</h2>
+<ul>
+<li><strong>看「字數」：</strong>學校作業（例如「500 字以內」）、比賽徵文、論文摘要、工作報告、讀書心得。</li>
+<li><strong>看「字元數（不含空白）」：</strong>有些系統會把標點也算進字數限制，或明確要求「不含空白字元數」。</li>
+<li><strong>看「字元數（含空白）」：</strong>翻譯計價、某些表單欄位的輸入上限。</li>
+<li><strong>看「UTF-8 位元組」：</strong>程式資料庫欄位限制（例如 VARCHAR(255)）、簡訊計費（中文字通常是 3 個位元組）、某些 API 的請求大小限制。</li>
+</ul>
   </article>
   <aside class="ad-slot ad-live" data-ad-slot="article-banner" aria-label="廣告"><ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-8133376999866232" data-ad-slot="2128660140"></ins></aside>
   <article class="card prose">

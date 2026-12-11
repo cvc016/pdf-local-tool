@@ -443,7 +443,6 @@ out.push(['privacy/index.html', layout({ slug: 'privacy', title: `隱私權政�
 <li>第三方廠商（包括 Google）會使用 Cookie，根據使用者先前造訪本站或其他網站的紀錄放送廣告。</li>
 <li>Google 使用廣告 Cookie，讓 Google 及其合作夥伴能根據使用者造訪本站和網路上其他網站的情形，放送合適的廣告。Google 如何使用這些資料，請見 <a href="https://policies.google.com/technologies/partner-sites?hl=zh-TW" rel="noopener">Google 如何使用合作夥伴網站或應用程式的資訊</a>。</li>
 <li>您可以前往 <a href="https://adssettings.google.com/" rel="noopener">Google 廣告設定</a> 停用個人化廣告，或前往 <a href="https://www.aboutads.info/choices/" rel="noopener">www.aboutads.info</a> 停用第三方廠商用於個人化廣告的 Cookie。</li>
-<li>來自歐洲經濟區、英國與瑞士的訪客，會看到 Google 認證同意管理平台（CMP）提供的 Cookie 同意訊息，可選擇是否同意，並隨時從該訊息重新設定。</li>
 <li>您也可以在瀏覽器設定中封鎖或刪除 Cookie，或使用瀏覽器的追蹤保護功能。</li>
 </ul>
 <p>無論是否顯示廣告，您的 PDF 與圖片檔案都不會傳送給廣告商或任何第三方。</p>
