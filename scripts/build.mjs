@@ -19,6 +19,9 @@ const BASE = 'https://waitingstudio.com/';
 const LASTMOD = new Date().toISOString().slice(0, 10);
 const REPO = 'https://github.com/cvc016/pdf-local-tool';
 const CHROME_EXT = 'https://chromewebstore.google.com/detail/agdlaedacpgaljedandnfmlomahkfjjd';
+const GUMROAD_PDF_PRO = 'https://abbottwise.gumroad.com/l/nxtin';
+const GUMROAD_RENAMER = 'https://abbottwise.gumroad.com/l/ewmiqj';
+const ITCH_IO = 'https://cvc016.itch.io/';
 const CONTACT = 'abbottabbott399@gmail.com';
 // ---- Google AdSense (OFF while empty: output has no ads and no third-party requests) ----
 // Set to your publisher id, e.g. 'ca-pub-1234567890123456' (or env ADSENSE_CLIENT=...).
@@ -327,7 +330,7 @@ ${ADS_HEAD}${ld.length ? `<script type="application/ld+json">${JSON.stringify(ld
   <div style="max-width:520px">
     <strong>${BRAND}</strong>
     <p><strong>檔案不會上傳：</strong>本站所有 PDF 與圖片處理都在您的瀏覽器中完成，不會傳送到任何伺服器；${ADS ? '本站以 Google AdSense 顯示固定橫幅廣告（無彈出視窗），廣告商可能使用 Cookie，詳見隱私權政策。' : '不使用 Cookie、不做追蹤分析、不載入第三方腳本。'}</p>
-    <p><a href="${root}blog/">教學文章</a> · <a href="${root}privacy/">隱私權政策</a> · <a href="${root}about/">關於我們</a> · <a href="${root}contact/">聯絡我們</a> · <a href="${root}terms/">使用條款</a> · <a href="${root}THIRD_PARTY_LICENSES.txt">第三方授權</a> · <a href="${CHROME_EXT}" rel="noopener" target="_blank">Chrome 擴充功能</a> · <a href="${REPO}" rel="noopener">原始碼</a></p>
+    <p><a href="${root}blog/">教學文章</a> · <a href="${root}privacy/">隱私權政策</a> · <a href="${root}about/">關於我們</a> · <a href="${root}contact/">聯絡我們</a> · <a href="${root}terms/">使用條款</a> · <a href="${root}THIRD_PARTY_LICENSES.txt">第三方授權</a> · <a href="${root}#other-products">其他產品</a> · <a href="${CHROME_EXT}" rel="noopener" target="_blank">Chrome 擴充功能</a> · <a href="${REPO}" rel="noopener">原始碼</a></p>
   </div>
   ${groupsT.map((g) => `<div><strong>${g.name}</strong><ul>${g.tools.map((t) => `<li><a href="${root}${t.slug}/">${t.nav}</a></li>`).join('')}</ul></div>`).join('')}
 </div></footer>
@@ -349,12 +352,22 @@ const crumbs = (name, slug) => ({ '@context': 'https://schema.org', '@type': 'Br
 
 const out = []; // [path, html]
 
+// Short Pro tips only on pages where the Chrome extension’s paid features are directly relevant.
+// image-to-pdf/ is a noindex redirect → tip goes on indexed jpg-to-pdf instead.
+const EXT_PRO_TIP = {
+  'merge-pdf': `若偏好用 Chrome 擴充功能處理，可安裝 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Waiting PDF 本機工具</a>；進階版（Pro）為 US$12 一次買斷，非訂閱，可解除免費版每日次數與合併檔案數限制。`,
+  'split-pdf': `若偏好用 Chrome 擴充功能處理，可安裝 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Waiting PDF 本機工具</a>；進階版（Pro）為 US$12 一次買斷，非訂閱，含不限次數與「每一頁存成獨立檔案（ZIP）」。`,
+  'jpg-to-pdf': `若偏好用 Chrome 擴充功能處理，可安裝 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Waiting PDF 本機工具</a>；進階版（Pro）為 US$12 一次買斷，非訂閱，可解除免費版每日次數與圖片張數限制。`,
+  'rotate-pdf': `若偏好用 Chrome 擴充功能處理，可安裝 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Waiting PDF 本機工具</a>；進階版（Pro）為 US$12 一次買斷，非訂閱，含不限次數與多檔批次旋轉。`,
+};
+
 for (const p of toolPages) {
   const t = TOOLS[p.tool], x = TX[p.slug];
   if (!x) throw new Error('no toolextra for ' + p.slug);
   const faq = [...p.faq, ...x.faq];
   if (faq.length < 2) throw new Error('too few FAQs: ' + p.slug);
   const guides = posts.filter((b) => b.tool === p.slug || (b.alsoTools || []).includes(p.slug));
+  const proTip = EXT_PRO_TIP[p.slug] ? `\n  <aside class="card"><p>${EXT_PRO_TIP[p.slug]}</p></aside>` : '';
   const main = `${t.html()}
   <article class="card prose">
     ${p.intro}
@@ -374,7 +387,7 @@ for (const p of toolPages) {
     <ul class="links">${guides.map((b) => `<li><a href="../blog/${b.slug}/">${b.title}</a></li>`).join('')}</ul>` : ''}
     <h2>同類工具：${groupOf(p.slug).name}</h2>
     <ul class="links">${groupOf(p.slug).tools.filter((y) => y !== p).map((y) => `<li><a href="../${y.slug}/">${y.nav}</a>：${y.short}</li>`).join('')}</ul>
-  </article>`;
+  </article>${proTip}`;
   const url = `${BASE}${p.slug}/`;
   const ld = [
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: `${p.nav}｜${BRAND}`, url, description: p.desc,
@@ -416,6 +429,26 @@ const homeMain = `<article class="card prose">
 </ul>
 <p>想看更完整的操作說明，請到 <a href="blog/">教學文章</a>；網站由誰維護、怎麼聯絡，請見 <a href="about/">關於我們</a>。</p>
 </article>`;
+const homeProducts = `<section id="other-products" class="tgroup" aria-labelledby="other-products-h">
+  <h2 id="other-products-h" class="ghead">Waiting Studio 的其他產品</h2>
+  <div class="pcards">
+    <div class="pcard">
+      <h3>Waiting PDF 本機工具</h3>
+      <p>Chrome 擴充功能：合併、拆分、旋轉、圖片轉 PDF，本機處理。免費版每日 5 次（合併最多 3 個檔、圖片轉 PDF 最多 5 張）。</p>
+      <p class="pacts"><a href="${CHROME_EXT}" rel="noopener" target="_blank">免費安裝</a> · <a href="${GUMROAD_PDF_PRO}" rel="noopener" target="_blank">Pro US$12 一次買斷</a>（非訂閱）</p>
+    </div>
+    <div class="pcard">
+      <h3>批次改名 Batch Renamer Pro</h3>
+      <p>Windows 桌面應用：解除免費版每次 20 個檔案上限，並可儲存／套用規則預設。US$9，一次買斷，非訂閱。購買後請來信提供訂單編號與購買 Email（${CONTACT}）以取得授權碼。</p>
+      <p class="pacts"><a href="${GUMROAD_RENAMER}" rel="noopener" target="_blank">Gumroad 購買</a></p>
+    </div>
+    <div class="pcard">
+      <h3>遊戲素材包</h3>
+      <p>PWYW 與付費音效／音樂素材：5 個 PWYW 圖像包，以及 15 個付費音效／音樂包（US$4.99–14.99）。</p>
+      <p class="pacts"><a href="${ITCH_IO}" rel="noopener" target="_blank">前往 itch.io</a></p>
+    </div>
+  </div>
+</section>`;
 out.push(['index.html', layout({ slug: '', title: home.title, desc: home.desc, h1: home.h1, lead: home.lead,
   main: `${groupsT.map((g, i) => `<section class="tgroup" aria-labelledby="g${i}"><h2 id="g${i}" class="ghead">${g.ic} ${g.name}<small>${g.desc}</small></h2>
   <div class="tiles">${g.tools.map((t) => `<a class="tile" href="${t.slug}/"><div class="ic">${t.ic}</div><h3>${t.nav}</h3><p>${t.short}</p></a>`).join('')}</div></section>`).join('\n  ')}
@@ -423,6 +456,7 @@ out.push(['index.html', layout({ slug: '', title: home.title, desc: home.desc, h
   <p><strong>Chrome 擴充功能：</strong>也可安裝 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Waiting PDF 本機工具</a>（合併、拆分、旋轉、圖片轉 PDF），一樣本機處理、檔案不上傳。</p>
 </aside>
   ${homeMain}
+  ${homeProducts}
   ${AD}
   <article class="card prose">${faqHtml(homeFaq)}</article>`,
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, alternateName: 'Waiting Studio', url: BASE, inLanguage: 'zh-TW', publisher: { '@type': 'Organization', name: 'Waiting Studio', url: BASE, email: CONTACT } }, faqLd(homeFaq)] })]);
@@ -487,7 +521,7 @@ out.push(['about/index.html', layout({ slug: 'about', title: `關於我們｜${B
   main: `<article class="card prose">
 <h2>關於 Waiting Studio</h2>
 <p>${BRAND}（waitingstudio.com）由 Waiting Studio 製作與維護。Waiting Studio 是台灣的小型個人工作室，專注於製作簡單、尊重隱私的線上工具。我們相信實用的工具不該以犧牲使用者隱私為代價：所有檔案處理都在您的瀏覽器中完成，不會上傳到任何伺服器，也不會被我們或第三方取得。程式碼公開在 <a href="${REPO}" rel="noopener">GitHub</a>，任何人都可以檢視與驗證。</p>
-<p>除了這個網站，我們也發行同樣採用本機處理的 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Chrome 擴充功能「Waiting PDF 本機工具」</a>。網站在 2026 年 10 月上線，目前提供 ${toolPages.length} 個工具與 ${posts.length} 篇教學文章。</p>
+<p>除了這個網站，我們也發行同樣採用本機處理的 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Chrome 擴充功能「Waiting PDF 本機工具」</a>。另外提供 Windows 用的 <a href="${GUMROAD_RENAMER}" rel="noopener" target="_blank">批次改名 Batch Renamer Pro</a>（Gumroad，US$9 一次買斷，非訂閱），以及 <a href="${ITCH_IO}" rel="noopener" target="_blank">itch.io</a> 上的遊戲圖像與音效／音樂素材包。網站在 2026 年 10 月上線，目前提供 ${toolPages.length} 個工具與 ${posts.length} 篇教學文章。</p>
 <h2>為什麼做這個網站</h2>
 <p>報帳、申請補助、投履歷、租屋時，最常要處理的正是身分證影本、薪資單、合約這類敏感文件；但多數線上 PDF 工具都要先把檔案上傳到對方的伺服器。我們想做一組「打開網頁就能用、檔案不離開裝置」的工具，所以整個網站是靜態網頁，所有處理都在您的瀏覽器中進行，原始碼公開在 <a href="${REPO}" rel="noopener">GitHub</a>，誰都可以檢查。</p>
 <h2>工具怎麼開發與測試</h2>
