@@ -112,6 +112,7 @@ html.ad-free .ad-slot{display:none}
 .pcard h3{font-size:18px;margin:0 0 6px}
 .pcard p{margin:0 0 10px;color:var(--muted);font-size:15px}
 .pcard .pacts{margin:0;font-size:15px;color:var(--text)}
+.pcard .pnote{margin:8px 0 0;color:var(--muted);font-size:13px}
 @media (max-width:640px){.pcards{grid-template-columns:1fr}}
 .prose h2{font-size:21px;margin:8px 0}
 .prose h3{font-size:17px;margin:14px 0 4px}

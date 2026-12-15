@@ -436,11 +436,13 @@ const homeProducts = `<section id="other-products" class="tgroup" aria-labelledb
       <h3>Waiting PDF 本機工具</h3>
       <p>Chrome 擴充功能：合併、拆分、旋轉、圖片轉 PDF，本機處理。免費版每日 5 次（合併最多 3 個檔、圖片轉 PDF 最多 5 張）。</p>
       <p class="pacts"><a href="${CHROME_EXT}" rel="noopener" target="_blank">免費安裝</a> · <a href="${GUMROAD_PDF_PRO}" rel="noopener" target="_blank">Pro US$12 一次買斷</a>（非訂閱）</p>
+      <p class="pnote">購買後 14 天內可申請退款，條件見商品頁。</p>
     </div>
     <div class="pcard">
       <h3>批次改名 Batch Renamer Pro</h3>
       <p>Windows 桌面應用：解除免費版每次 20 個檔案上限，並可儲存／套用規則預設。US$9，一次買斷，非訂閱。購買後請來信提供訂單編號與購買 Email（${CONTACT}）以取得授權碼。</p>
       <p class="pacts"><a href="${GUMROAD_RENAMER}" rel="noopener" target="_blank">Gumroad 購買</a></p>
+      <p class="pnote">退款條件見商品頁。</p>
     </div>
     <div class="pcard">
       <h3>遊戲素材包</h3>
