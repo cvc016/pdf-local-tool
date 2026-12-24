@@ -15,6 +15,7 @@
 <meta property="og:description" content="字數統計免費線上工具：貼上文字即時計算中文字數、英文單字數、數字、標點、字元數（含／不含空白）、行數、段落與預估閱讀時間，適合作業、論文摘要、自傳、社群貼文。文字不上傳、在瀏覽器本機計算。">
 <meta property="og:url" content="https://waitingstudio.com/word-counter/">
 <meta name="theme-color" content="#2563eb">
+<link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 <meta name="google-adsense-account" content="ca-pub-8133376999866232">
@@ -41,11 +42,12 @@
 </div>
   <article class="card prose">
     <p>寫自傳、讀書計畫、作業、論文摘要或投稿時，常會遇到「500 字以內」「摘要 300 字」的限制；寫社群貼文、廣告文案時也要控制長度。Waiting Studio 本機 PDF 的字數統計會在您輸入或貼上文字時即時計算：中文字數、英文單字數、數字、標點符號、字元數（含與不含空白）、行數、段落數、UTF-8 位元組與預估閱讀時間。主要的「字數」採用常見的算法：每個中文字算 1 字，每個英文單字與每組數字各算 1 字，標點與空白不計。</p>
+    <figure class="shot"><img src="../assets/img/word-counter-ui.webp" alt="字數統計工具顯示字數、字元數與段落統計" width="960" height="520" loading="lazy" decoding="async"><figcaption>貼上文字即可本機計算字數與字元數</figcaption></figure>
     <h2>字數統計怎麼做？4 個步驟完成</h2>
     <ol class="steps"><li>把文章貼到上方的文字框，或直接在裡面輸入。</li><li>下方會即時顯示字數、中文字、英文單字、字元數等統計。</li><li>依需求參考對應的數字：例如作業看「字數」，有字元上限的系統看「字元數」。</li><li>需要的話按「複製統計結果」，或按「清除文字」重新開始。</li></ol>
     <h2>「字數」和「字元數」差在哪？</h2>
 <p>中文的「字數」通常指中文字的數量，英文則是單字數；「字元數」則是每一個字母、標點、空白都算 1。例如「Hello 世界！」字數是 3（1 個英文單字＋2 個中文字），不含空白的字元數是 8。學校作業、比賽徵文多半以字數計算，簡訊、表單欄位、程式資料庫的限制則多半是字元數或位元組。不同軟體對標點與數字的算法略有不同，若有嚴格上限，建議預留一點空間。整理好的文章要做成 PDF 繳交，可以搭配 <a href="../merge-pdf/">PDF 合併</a> 與 <a href="../add-page-numbers-to-pdf/">PDF 加頁碼</a>。</p>
-    <h2>不同軟體算出來的字數為什麼不一樣？</h2>
+<h2>不同軟體算出來的字數為什麼不一樣？</h2>
 <p>Microsoft Word、Google 文件、本站工具，對於中文字的計算結果通常接近，但在以下情況會有差異：</p>
 <ul>
 <li><strong>全形與半形符號：</strong>「！」（全形驚嘆號）與「!」（半形驚嘆號）看起來很像，Word 可能把全形算成一個字、半形不算，本站則一律視為標點符號，不計入主要字數。</li>
@@ -62,7 +64,7 @@
 <li><strong>看「UTF-8 位元組」：</strong>程式資料庫欄位限制（例如 VARCHAR(255)）、簡訊計費（中文字通常是 3 個位元組）、某些 API 的請求大小限制。</li>
 </ul>
   </article>
-  <aside class="ad-slot ad-live" data-ad-slot="article-banner" aria-label="廣告"><ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-8133376999866232" data-ad-slot="2128660140"></ins></aside>
+  <aside class="ad-slot ad-live" data-ad-slot="article-banner" aria-label="廣告"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8133376999866232" data-ad-slot="2128660140" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>
   <article class="card prose">
     <h2>在手機上怎麼操作？</h2>
 <ol class="steps"><li>用 Safari 開啟本頁，長按文字框選擇「貼上」。</li><li>下方會即時顯示各項統計。</li><li>修改文字時數字會跟著更新。</li><li>按「複製統計結果」可以把數字貼到備忘錄或訊息。</li></ol>

@@ -15,7 +15,7 @@ export const RETIRED = {"how-to-delete-pdf-pages": "organize-scanned-pdf", "save
 
 export const posts = [
   {
-    slug: 'merge-pdf-on-phone', cat: 'pdf', kw: '手機 PDF 合併', tool: 'merge-pdf', toolName: 'PDF 合併',
+    slug: 'merge-pdf-on-phone', cat: 'pdf', kw: '手機 PDF 合併', tool: 'merge-pdf', toolName: 'PDF 合併', date: '2026-10-28', updated: '2026-12-24',
     title: '手機 PDF 合併怎麼做？iPhone、Android 不裝 App 也能合併',
     h1: '手機 PDF 合併怎麼做？iPhone、Android 不裝 App 也能合併',
     desc: '手機 PDF 合併教學：用 iPhone 或 Android 的瀏覽器開啟 PDF 合併工具，選兩個以上的 PDF、排好順序就能合併成一個檔案。不用安裝 App、免註冊，檔案不上傳。',
@@ -49,7 +49,7 @@ export const posts = [
     related: ['iphone-photos-to-pdf', 'organize-scanned-pdf'],
   },
   {
-    slug: 'iphone-photos-to-pdf', cat: 'pdf', kw: 'iPhone 照片轉 PDF', tool: 'jpg-to-pdf', toolName: '圖片轉 PDF',
+    slug: 'iphone-photos-to-pdf', cat: 'pdf', kw: 'iPhone 照片轉 PDF', tool: 'jpg-to-pdf', toolName: '圖片轉 PDF', date: '2026-10-28', updated: '2026-12-24',
     title: 'iPhone 照片轉 PDF：從照片圖庫選圖，多張合成一個 PDF',
     h1: 'iPhone 照片轉 PDF：多張照片合成一個 PDF 檔案',
     desc: 'iPhone 照片轉 PDF 教學：用 Safari 開啟圖片轉 PDF 工具，從照片圖庫選取多張照片，調整順序、紙張與邊界後轉成一個 PDF。免安裝 App、免註冊，檔案不上傳。',
@@ -88,7 +88,7 @@ export const posts = [
     related: ['merge-pdf-on-phone', 'organize-scanned-pdf'],
   },
   {
-    slug: 'organize-scanned-pdf', cat: 'pdf', kw: '掃描檔整理', tool: 'delete-pdf-pages', toolName: '刪除 PDF 頁面', date: '2026-10-30',
+    slug: 'organize-scanned-pdf', cat: 'pdf', kw: '掃描檔整理', tool: 'delete-pdf-pages', toolName: '刪除 PDF 頁面', date: '2026-10-30', updated: '2026-12-24',
     title: '掃描檔整理教學：刪除空白頁、轉正方向、排好順序一次完成',
     h1: '掃描檔整理教學：刪除空白頁、轉正方向、排好順序',
     desc: '掃描的 PDF 有空白頁、上下顛倒、順序錯亂怎麼辦？依序用自動標記空白頁、PDF 旋轉、頁面排序整理掃描檔，全部在瀏覽器本機處理、檔案不上傳。',
@@ -103,7 +103,9 @@ export const posts = [
     ],
     mobile: `<h2>用手機也能整理嗎？</h2>
 <p>可以，所有工具在手機瀏覽器都能用，縮圖會以多欄顯示，點 🗑、↺、↻ 即可操作。不過掃描檔頁數多、每頁又是大圖時，手機記憶體可能吃緊，處理會比較慢；頁數很多的掃描檔建議在電腦上整理。每一步下載的新檔案會存在「下載」資料夾或「檔案」App 的「下載項目」，下一步記得選最新的那個檔案。</p>`,
-    body: `<h2>空白頁偵測的判斷方式與限制</h2>
+    body: `<h2>掃描前的準備與設定</h2>
+<p>若您能控制掃描設定，建議：（1）彩色文件用彩色掃描、黑白文件用灰階，避免不必要的檔案變大；（2）一般文件用 200–300 DPI 即可，太高會讓檔案過大但不會更清楚；（3）確認掃描器的「雙面掃描」功能是否會自動跳過空白頁，若會，就不需要後續手動刪除。事務機掃描時，把紙張對齊進紙匣的基準線，可以減少歪斜。</p>
+<h2>空白頁偵測的判斷方式與限制</h2>
 <p>系統會把每一頁縮小繪製，計算非白色像素的比例，幾乎全白的頁面才會被標記。紙張淡淡的紋路通常仍會判為空白；但背面透出正面字跡、有頁碼或頁首的頁面，可能不會被標記。自動偵測只是幫您先勾選，下載前一定要看過一次。詳細操作可參考 ${T('delete-pdf-pages', '刪除 PDF 頁面工具頁的說明')}。</p>
 <h2>旋轉要儲存才算數</h2>
 <p>很多閱讀器的旋轉只改變當下的檢視方向，關掉再開又回到原樣。本站的 PDF 旋轉會把方向寫進檔案，說明見 ${T('rotate-pdf', 'PDF 旋轉工具頁的說明')}。</p>
@@ -117,7 +119,7 @@ export const posts = [
     related: ['split-pdf-page-ranges', 'compress-pdf-under-size-limit', 'pdf-checklist-for-reimbursement-and-applications'],
   },
   {
-    slug: 'pdf-checklist-for-reimbursement-and-applications', cat: 'pdf', kw: '報帳 申請文件 PDF 整理', tool: 'merge-pdf', toolName: 'PDF 合併', date: '2026-10-30',
+    slug: 'pdf-checklist-for-reimbursement-and-applications', cat: 'pdf', kw: '報帳 申請文件 PDF 整理', tool: 'merge-pdf', toolName: 'PDF 合併', date: '2026-10-30', updated: '2026-12-24',
     title: '報帳、申請文件 PDF 整理清單：收據照片、證明文件合成一份的做法',
     h1: '報帳、申請文件 PDF 整理清單',
     desc: '報帳或申請補助、入學、簽證時要繳交 PDF？整理一份實用清單：收據照片轉 PDF、合併成一份、排好順序、刪掉多餘頁面，以及繳交前的檢查項目。全部在瀏覽器本機處理、不上傳。',
@@ -132,7 +134,10 @@ export const posts = [
     ],
     mobile: `<h2>只有手機也能完成</h2>
 <p>所有步驟都可以在手機瀏覽器操作。拍照時把文件四角都拍進去，拍完先在相簿裁切；若收據是感熱紙，字跡容易褪色，建議盡早拍照留存。PDF 合併的手機操作細節可參考 ${P('merge-pdf-on-phone', '手機 PDF 合併教學')}，照片轉 PDF 可參考 ${P('iphone-photos-to-pdf', 'iPhone 照片轉 PDF 教學')}。</p>`,
-    body: `<h2>繳交前的檢查清單</h2>
+    body: `<h2>收據與證件拍照技巧</h2>
+<p>用手機拍攝收據或證件時，建議：（1）在光線充足的地方拍，避免陰影遮住金額或日期；（2）把文件平放在深色桌面或資料夾上，白色背景會讓文件邊緣不清楚；（3）垂直俯拍，不要斜著拍，以免變形；（4）發票或收據的章戳要清楚，模糊的話財務可能不收；（5）拍完用相簿的裁切功能把多餘背景去掉，只留文件本身。</p>
+<p>感熱紙收據（例如超商、停車場收據）字跡會隨時間褪色，尤其放在錢包或接觸到塑膠袋，幾個月後可能完全看不到字。拿到後盡快拍照或影印留底，原件也要妥善保存。</p>
+<h2>繳交前的檢查清單</h2>
 <ul>
 <li><strong>頁數與順序：</strong>和規定逐項核對，封面或申請表通常放第一頁。</li>
 <li><strong>每頁都看得清楚：</strong>金額、日期、統一編號、章戳要能辨識，模糊的重拍。</li>
@@ -147,7 +152,7 @@ export const posts = [
     related: ['merge-pdf-on-phone', 'iphone-photos-to-pdf', 'organize-scanned-pdf'],
   },
   {
-    slug: 'split-pdf-page-ranges', cat: 'pdf', kw: 'PDF 分割 擷取頁面', tool: 'split-pdf', toolName: 'PDF 分割', date: '2026-10-30',
+    slug: 'split-pdf-page-ranges', cat: 'pdf', kw: 'PDF 分割 擷取頁面', tool: 'split-pdf', toolName: 'PDF 分割', date: '2026-10-30', updated: '2026-12-24',
     title: 'PDF 分割怎麼做？用頁碼範圍擷取指定頁面、每頁存成一個檔',
     h1: 'PDF 分割怎麼做？用頁碼範圍擷取指定頁面',
     desc: 'PDF 分割（拆分）教學：輸入頁碼範圍如 1-3, 5, 8-，或點縮圖選頁，擷取需要的頁面、合成單一檔案，或每頁存成一個 PDF，多檔自動打包 ZIP。本機處理、檔案不上傳。',
@@ -162,7 +167,15 @@ export const posts = [
     ],
     mobile: `<h2>手機上分割與解壓縮</h2>
 <p>手機頁碼輸入框打字較不方便時，直接點縮圖選頁比較方便。下載的若是 ZIP：iPhone 在「檔案」App 點一下 ZIP 就會自動解壓縮；Android 可用內建的檔案管理開啟，各品牌介面不同，若無法解壓縮，也可以回到結果清單逐一下載 PDF。</p>`,
-    body: `<h2>頁碼範圍寫法對照</h2>
+    body: `<h2>實際使用情境</h2>
+<p>分割 PDF 常見於以下情境：</p>
+<ul>
+<li><strong>從合約或契約中擷取簽名頁：</strong>整份合約可能有數十頁，但對方只需要簽名的那幾頁，用分割功能輸入頁碼就能快速取出。</li>
+<li><strong>將講義依章節拆開：</strong>一份 100 頁的講義可能包含多個章節，若要分享給不同組別，可以依章節起始頁碼拆分，例如「1-15, 16-30, 31-50」會產生三個檔案。</li>
+<li><strong>從多月帳單中取出特定月份：</strong>銀行對帳單或水電費帳單常是多個月合併成一份 PDF，需要報帳時只要其中某幾頁，用分割就能精準取出。</li>
+<li><strong>將簡報拆成講者版與聽眾版：</strong>簡報可能在最後幾頁有備註或參考資料，只想給聽眾前半部，就用分割取出前面頁數。</li>
+</ul>
+<h2>頁碼範圍寫法對照</h2>
 <ul>
 <li><strong>1-3</strong>：第 1 到 3 頁。</li>
 <li><strong>5</strong>：只有第 5 頁。</li>
@@ -178,7 +191,7 @@ export const posts = [
     related: ['organize-scanned-pdf', 'merge-pdf-on-phone'],
   },
   {
-    slug: 'heic-to-pdf-on-windows', cat: 'pdf', kw: 'HEIC 轉 PDF', tool: 'heic-to-pdf', toolName: 'HEIC 轉 PDF', date: '2026-10-30',
+    slug: 'heic-to-pdf-on-windows', cat: 'pdf', kw: 'HEIC 轉 PDF', tool: 'heic-to-pdf', toolName: 'HEIC 轉 PDF', date: '2026-10-30', updated: '2026-12-24',
     title: 'HEIC 照片轉 PDF 打不開？iPhone、Mac、Windows 各自的做法',
     h1: 'HEIC 照片轉 PDF 打不開？iPhone、Mac、Windows 的做法',
     desc: 'iPhone 的 HEIC 照片要轉成 PDF：在 iPhone、iPad、Mac 用 Safari 開啟 HEIC 轉 PDF 即可轉換；Windows 或 Chrome 讀不了 HEIC 時的替代方法。瀏覽器本機處理、檔案不上傳。',
@@ -193,7 +206,12 @@ export const posts = [
     ],
     mobile: `<h2>iPhone 上的小提醒</h2>
 <p>從「照片圖庫」選取時，iPhone 在某些情況下會先把 HEIC 轉成 JPG 再交給網頁，是否轉換視相機格式與分享方式而定，這不影響結果。若之後經常需要和 Windows 電腦交換照片，可以到「設定 &gt; 相機 &gt; 格式」選「最相容」，之後拍的照片就會是 JPG（已拍的照片不會改變）。Android 手機的瀏覽器多半無法讀取 HEIC。</p>`,
-    body: `<h2>Windows 電腦讀不了 HEIC 怎麼辦？</h2>
+    body: `<h2>為什麼 HEIC 不是所有裝置都能開？</h2>
+<p>HEIC（High Efficiency Image Container）是蘋果從 iOS 11 開始採用的照片格式，使用 HEVC/H.265 編碼，能在相同畫質下比 JPG 節省約 40–50% 的儲存空間。但 HEVC 有專利授權問題，Windows、Android 與多數瀏覽器預設不內建解碼器，所以這些平台無法直接開啟 HEIC 檔案。</p>
+<p>在 Windows 10 或 11 上，可以到 Microsoft Store 安裝「HEIF 影像延伸模組」讓檔案總管能預覽 HEIC，或安裝「HEVC 視訊延伸模組」（付費，或搜尋製造商免費版），但即使安裝後，瀏覽器中的網頁仍可能無法讀取。Mac 與 iOS 裝置因內建支援，Safari 可以直接處理 HEIC。</p>
+<h2>什麼時候該把 HEIC 轉成 JPG？</h2>
+<p>若您需要：（1）在 Windows 或 Android 裝置上編輯照片、（2）上傳到不支援 HEIC 的網站（例如部分線上申請系統）、或（3）寄給使用舊版 Windows 的人，建議先在 iPhone 上轉成 JPG 或 PDF。轉成 PDF 適合文件歸檔與列印，轉成 JPG 則適合後續編輯或再次壓縮。</p>
+<h2>Windows 電腦讀不了 HEIC 怎麼辦？</h2>
 <ul>
 <li><strong>從 iPhone 直接轉：</strong>照片還在 iPhone 上時，直接在 iPhone 的 Safari 完成轉換，再把 PDF 傳到電腦，通常最省事。</li>
 <li><strong>先轉成 JPG：</strong>在 Mac 可以用「預覽程式」把照片輸出成 JPG；轉好後用 ${T('jpg-to-pdf', '圖片轉 PDF')} 製作 PDF。</li>
@@ -207,7 +225,7 @@ export const posts = [
     related: ['iphone-photos-to-pdf', 'organize-scanned-pdf'],
   },
   {
-    slug: 'compress-pdf-under-size-limit', cat: 'pdf', kw: 'PDF 壓縮 上傳限制', tool: 'compress-pdf', toolName: 'PDF 壓縮', alsoTools: ['split-pdf', 'delete-pdf-pages'], date: '2026-11-03', updated: '2026-11-11',
+    slug: 'compress-pdf-under-size-limit', cat: 'pdf', kw: 'PDF 壓縮 上傳限制', tool: 'compress-pdf', toolName: 'PDF 壓縮', alsoTools: ['split-pdf', 'delete-pdf-pages'], date: '2026-11-03', updated: '2026-12-24',
     title: 'PDF 太大無法上傳怎麼辦？三種文件實測壓縮結果與做法',
     h1: 'PDF 太大無法上傳怎麼辦？三種文件實測壓縮結果與做法',
     desc: 'PDF 超過報名系統、求職網站或 Email 附件的大小限制時該怎麼做？我們實測掃描檔、手機照片 PDF、文字型 PDF 三種文件在不同壓縮程度下的大小，並整理壓不下來時的替代做法。檔案不上傳。',
@@ -258,7 +276,7 @@ export const posts = [
     related: ['organize-scanned-pdf', 'compress-photos-for-upload', 'pdf-checklist-for-reimbursement-and-applications'],
   },
   {
-    slug: 'pdf-to-jpg-for-line', cat: 'pdf', kw: 'PDF 轉 JPG 手機', tool: 'pdf-to-jpg', toolName: 'PDF 轉 JPG', date: '2026-11-03',
+    slug: 'pdf-to-jpg-for-line', cat: 'pdf', kw: 'PDF 轉 JPG 手機', tool: 'pdf-to-jpg', toolName: 'PDF 轉 JPG', date: '2026-11-03', updated: '2026-12-24',
     title: 'PDF 轉 JPG 怎麼做？手機、電腦把 PDF 頁面存成圖片傳 LINE',
     h1: 'PDF 轉 JPG 怎麼做？手機、電腦把 PDF 頁面存成圖片',
     desc: 'PDF 轉 JPG 教學：在手機或電腦瀏覽器把 PDF 每一頁轉成 JPG 或 PNG，可只轉指定頁碼，多頁自動打包 ZIP，方便傳 LINE、放簡報或上傳。檔案不上傳、免註冊。',
@@ -293,7 +311,7 @@ export const posts = [
     related: ['merge-pdf-on-phone', 'iphone-photos-to-pdf'],
   },
   {
-    slug: 'compress-photos-for-upload', cat: 'img', kw: '照片太大 上傳', tool: 'compress-image', toolName: '圖片壓縮', alsoTools: ['resize-image'], date: '2026-11-03', updated: '2026-11-11',
+    slug: 'compress-photos-for-upload', cat: 'img', kw: '照片太大 上傳', tool: 'compress-image', toolName: '圖片壓縮', alsoTools: ['resize-image'], date: '2026-11-03', updated: '2026-12-24',
     title: '照片太大無法上傳？實測該調品質還是尺寸，與移除 GPS 的方法',
     h1: '照片太大無法上傳？該調品質還是尺寸（附實測數據）',
     desc: '手機照片太大，報名系統、網拍或 Email 傳不上去？我們用同一張 4032×2688 照片實測品質與尺寸對檔案大小的影響，說明怎麼設定最划算，以及壓縮時如何移除 GPS 位置。檔案不上傳。',
@@ -346,7 +364,7 @@ export const posts = [
     related: ['png-jpg-webp-which-to-choose', 'iphone-photos-to-pdf', 'compress-pdf-under-size-limit'],
   },
   {
-    slug: 'png-jpg-webp-which-to-choose', cat: 'img', kw: 'PNG JPG WebP 差異', tool: 'image-converter', toolName: '圖片格式轉換', alsoTools: ['compress-image'], date: '2026-11-03', updated: '2026-11-11',
+    slug: 'png-jpg-webp-which-to-choose', cat: 'img', kw: 'PNG JPG WebP 差異', tool: 'image-converter', toolName: '圖片格式轉換', alsoTools: ['compress-image'], date: '2026-11-03', updated: '2026-12-24',
     title: 'PNG、JPG、WebP 差在哪？用實測數字看三種格式怎麼選',
     h1: 'PNG、JPG、WebP 差在哪？用實測數字看三種格式怎麼選',
     desc: 'PNG、JPG、WebP 三種圖片格式的差異：有損與無損、透明背景、相容性，並用照片、網頁截圖、透明圖示三種圖實測各格式的檔案大小，告訴你什麼情況該用哪一種、怎麼互轉。檔案不上傳。',
@@ -391,7 +409,7 @@ export const posts = [
     related: ['compress-photos-for-upload', 'id-card-copy-watermark'],
   },
   {
-    slug: 'strong-password-guide', cat: 'etc', kw: '強密碼 怎麼設', tool: 'password-generator', toolName: '隨機密碼產生器', date: '2026-11-03',
+    slug: 'strong-password-guide', cat: 'etc', kw: '強密碼 怎麼設', tool: 'password-generator', toolName: '隨機密碼產生器', date: '2026-11-03', updated: '2026-12-24',
     title: '強密碼怎麼設？長度、符號要多少才安全，附免費隨機密碼產生器',
     h1: '強密碼怎麼設？一次搞懂長度、字元與密碼管理',
     desc: '密碼要幾位數才安全？一定要有符號嗎？說明密碼強度的計算方式、常見錯誤與密碼管理器用法，並教你用瀏覽器本機的隨機密碼產生器做出高強度密碼，密碼不上傳。',
@@ -427,7 +445,7 @@ export const posts = [
     related: ['wifi-qr-code-for-shop', 'qr-code-never-expire', 'id-card-copy-watermark'],
   },
   {
-    slug: 'id-card-copy-watermark', cat: 'img', kw: '身分證影本 浮水印', tool: 'watermark-image', toolName: '圖片加浮水印', date: '2026-11-03',
+    slug: 'id-card-copy-watermark', cat: 'img', kw: '身分證影本 浮水印', tool: 'watermark-image', toolName: '圖片加浮水印', date: '2026-11-03', updated: '2026-12-24',
     title: '身分證影本加浮水印怎麼寫？手機、電腦免安裝教學與範例文字',
     h1: '身分證影本加浮水印：寫法範例與免安裝教學',
     desc: '傳身分證、健保卡照片前該加什麼浮水印？提供「僅供某某申請使用」寫法範例，教你用手機或電腦瀏覽器本機加上斜向平鋪的中文浮水印，照片不上傳、免安裝 App。',
@@ -462,7 +480,7 @@ export const posts = [
     related: ['pdf-checklist-for-reimbursement-and-applications', 'compress-photos-for-upload', 'iphone-photos-to-pdf'],
   },
   {
-    slug: 'qr-code-never-expire', cat: 'etc', kw: 'QR Code 永久 免費', tool: 'qr-code-generator', toolName: 'QR Code 產生器', date: '2026-11-03',
+    slug: 'qr-code-never-expire', cat: 'etc', kw: 'QR Code 永久 免費', tool: 'qr-code-generator', toolName: 'QR Code 產生器', date: '2026-11-03', updated: '2026-12-24',
     title: 'QR Code 過期失效怎麼辦？靜態與動態 QR Code 的差別，教你做永久有效的 QR Code',
     h1: 'QR Code 會過期嗎？做一個永久有效的靜態 QR Code',
     desc: '印好的傳單、菜單 QR Code 突然掃不到？多半是用了會到期的動態 QR Code。說明靜態與動態 QR Code 的差別，教你免登入產生永久有效的 QR Code，並下載 PNG、SVG。',
@@ -502,7 +520,7 @@ export const posts = [
     related: ['wifi-qr-code-for-shop', 'pdf-to-jpg-for-line', 'compress-photos-for-upload'],
   },
   {
-    slug: 'wifi-qr-code-for-shop', cat: 'etc', kw: 'Wi-Fi QR Code', tool: 'qr-code-generator', toolName: 'QR Code 產生器', date: '2026-11-03',
+    slug: 'wifi-qr-code-for-shop', cat: 'etc', kw: 'Wi-Fi QR Code', tool: 'qr-code-generator', toolName: 'QR Code 產生器', date: '2026-11-03', updated: '2026-12-24',
     title: 'Wi-Fi QR Code 怎麼做？店家、民宿、辦公室掃碼連網免輸入密碼',
     h1: 'Wi-Fi QR Code 怎麼做？掃一下就連上網',
     desc: '教你免費製作 Wi-Fi QR Code，客人用 iPhone、Android 相機掃描即可連線，不用念密碼。說明加密方式怎麼選、隱藏網路、印刷擺放與安全注意事項。在瀏覽器本機產生、密碼不上傳。',

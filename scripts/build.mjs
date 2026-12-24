@@ -13,10 +13,12 @@ const groupsT = GROUPS.map((g) => ({ ...g, tools: g.slugs.map((s) => bySlugT[s])
 const groupOf = (slug) => groupsT.find((g) => g.slugs.includes(slug));
 import { posts, BLOG_DATE, CATS, RETIRED } from './blog.mjs';
 import { extra as TX } from './toolextra.mjs';
+import { toolShotsHtml, blogShotsHtml } from './visuals.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://waitingstudio.com/';
-const LASTMOD = new Date().toISOString().slice(0, 10);
+// Per-path lastmod (YYYY-MM-DD). Prefer explicit content dates over build-day stamping.
+const BUILD_DAY = '2026-12-24';
 const REPO = 'https://github.com/cvc016/pdf-local-tool';
 const CHROME_EXT = 'https://chromewebstore.google.com/detail/agdlaedacpgaljedandnfmlomahkfjjd';
 const CONTACT = 'abbottabbott399@gmail.com';
@@ -306,6 +308,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<link rel="ca
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
 <meta name="theme-color" content="#2563eb">
+<link rel="icon" href="${root}favicon.ico" sizes="any">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${root}assets/style.css">
 ${ADS_HEAD}${ld.length ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` : ''}</head>
@@ -337,10 +340,10 @@ ${ADS_HEAD}${ld.length ? `<script type="application/ld+json">${JSON.stringify(ld
 `;
 }
 
-// Ad slot: fixed banner inside the article, far from tool/download buttons; never on empty/utility pages.
-// No ad unit yet (ADSENSE_SLOT empty) => render nothing, so no empty/placeholder box.
+// Ad slot: one mid-content responsive display unit; never on empty/utility pages.
+// Official responsive markup (no CSS transform:scale). Unfilled slots collapse via CSS :has().
 const AD = !ADSENSE_SLOT ? '' : ADS
-  ? `<aside class="ad-slot ad-live" data-ad-slot="article-banner" aria-label="廣告"><ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT}"></ins></aside>`
+  ? `<aside class="ad-slot ad-live" data-ad-slot="article-banner" aria-label="廣告"><ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>`
   : `<aside class="ad-slot" data-ad-slot="article-banner" aria-label="廣告">廣告</aside>`;
 const faqHtml = (faq) => `<h2>常見問題</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}`;
 const faqLd = (faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) });
@@ -358,6 +361,7 @@ for (const p of toolPages) {
   const main = `${t.html()}
   <article class="card prose">
     ${p.intro}
+    ${toolShotsHtml(p.slug)}
     <h2>${p.kw}怎麼做？${p.steps.length} 個步驟完成</h2>
     <ol class="steps">${p.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
     ${p.extra}
@@ -428,7 +432,7 @@ out.push(['index.html', layout({ slug: '', title: home.title, desc: home.desc, h
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, alternateName: 'Waiting Studio', url: BASE, inLanguage: 'zh-TW', publisher: { '@type': 'Organization', name: 'Waiting Studio', url: BASE, email: CONTACT } }, faqLd(homeFaq)] })]);
 
 // Privacy policy
-out.push(['privacy/index.html', layout({ slug: 'privacy', title: `隱私權政策｜${BRAND}`, desc: `${BRAND} 隱私權政策：檔案不會上傳，所有處理都在您的瀏覽器中完成；本站不做追蹤分析。說明 Google AdSense 廣告與第三方 Cookie 的使用及退出方式。`, h1: '隱私權政策', lead: `最後更新：${LASTMOD}`, badge: false,
+out.push(['privacy/index.html', layout({ slug: 'privacy', title: `隱私權政策｜${BRAND}`, desc: `${BRAND} 隱私權政策：檔案不會上傳，所有處理都在您的瀏覽器中完成；本站不做追蹤分析。說明 Google AdSense 廣告與第三方 Cookie 的使用及退出方式。`, h1: '隱私權政策', lead: `最後更新：${BUILD_DAY}`, badge: false,
   ld: [crumbs('隱私權政策', 'privacy')],
   main: `<article class="card prose">
 <h2>1. 您的檔案不會上傳</h2>
@@ -436,7 +440,7 @@ out.push(['privacy/index.html', layout({ slug: 'privacy', title: `隱私權政�
 <h2>2. 本站目前收集的資料</h2>
 <p>本站是放在 GitHub Pages 的靜態網站，${ADS ? '<strong>不使用任何分析或追蹤工具</strong>，但會載入 Google AdSense 廣告程式（見第 4 節）。' : '目前<strong>不使用 Cookie、不使用任何分析或追蹤工具，也不載入第三方腳本</strong>。'}與一般網站相同，主機服務商 GitHub 可能為了安全與維運記錄連線資訊（例如 IP 位址、瀏覽器類型），相關處理請參考 <a href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 隱私聲明</a>。</p>
 <h2>3. 本機儲存（localStorage）</h2>
-<p>本站的工具不會把您的檔案或文字存進瀏覽器。若日後您選擇啟用「移除廣告」功能，授權碼與啟用狀態只會儲存在您的裝置上，清除瀏覽器的網站資料即可刪除。圖片壓縮工具第一次使用時，會從本站下載壓縮引擎（WebAssembly 檔案），瀏覽器可能把它快取起來，這些檔案不含任何個人資料。</p>
+<p>本站的工具不會把您的檔案或文字存進瀏覽器。若此裝置曾寫入與廣告顯示相關的本機狀態（例如「移除廣告」授權紀錄），該資料只會留在您的瀏覽器，清除網站資料即可刪除。圖片壓縮工具第一次使用時，會從本站下載壓縮引擎（WebAssembly 檔案），瀏覽器可能把它快取起來，這些檔案不含任何個人資料。</p>
 <h2>4. 廣告與第三方 Cookie（Google AdSense）</h2>
 <p>${ADS ? '為了維持免費營運，本站使用 Google AdSense 在頁面中顯示一個固定的橫幅廣告版位' : '本站目前沒有任何廣告。我們計畫使用 Google AdSense 在頁面中顯示一個固定的橫幅廣告版位'}，不使用彈出式視窗、插頁式或覆蓋畫面的廣告，也不會放在工具與下載按鈕旁邊。${ADS ? '' : '啟用後適用以下說明：'}</p>
 <ul>
@@ -444,10 +448,11 @@ out.push(['privacy/index.html', layout({ slug: 'privacy', title: `隱私權政�
 <li>Google 使用廣告 Cookie，讓 Google 及其合作夥伴能根據使用者造訪本站和網路上其他網站的情形，放送合適的廣告。Google 如何使用這些資料，請見 <a href="https://policies.google.com/technologies/partner-sites?hl=zh-TW" rel="noopener">Google 如何使用合作夥伴網站或應用程式的資訊</a>。</li>
 <li>您可以前往 <a href="https://adssettings.google.com/" rel="noopener">Google 廣告設定</a> 停用個人化廣告，或前往 <a href="https://www.aboutads.info/choices/" rel="noopener">www.aboutads.info</a> 停用第三方廠商用於個人化廣告的 Cookie。</li>
 <li>您也可以在瀏覽器設定中封鎖或刪除 Cookie，或使用瀏覽器的追蹤保護功能。</li>
+<li>若您所在地區適用 Cookie／同意相關規範，且 Google AdSense 帳戶已啟用對應的「隱私權與訊息」同意訊息，您可能會看到 Google 提供的同意管理介面；本站不另行自建同意彈窗。</li>
 </ul>
 <p>無論是否顯示廣告，您的 PDF 與圖片檔案都不會傳送給廣告商或任何第三方。</p>
 <h2>5. 付款</h2>
-<p>本站的「移除廣告」功能如涉及付款，將由第三方平台（預計為 Gumroad）處理，本站不會接觸您的信用卡資料。相關政策變更時會在本頁更新。</p>
+<p>本站目前不透過本站頁面處理任何線上付款，也不會接觸您的信用卡資料。若未來提供付費選項，相關說明會在本頁更新。</p>
 <h2>6. 兒童隱私</h2>
 <p>本站不會刻意收集任何人的個人資料，包括兒童。</p>
 <h2>7. 政策變更與聯絡方式</h2>
@@ -487,17 +492,25 @@ out.push(['about/index.html', layout({ slug: 'about', title: `關於我們｜${B
   main: `<article class="card prose">
 <h2>關於 Waiting Studio</h2>
 <p>${BRAND}（waitingstudio.com）由 Waiting Studio 製作與維護。Waiting Studio 是台灣的小型個人工作室，專注於製作簡單、尊重隱私的線上工具。我們相信實用的工具不該以犧牲使用者隱私為代價：所有檔案處理都在您的瀏覽器中完成，不會上傳到任何伺服器，也不會被我們或第三方取得。程式碼公開在 <a href="${REPO}" rel="noopener">GitHub</a>，任何人都可以檢視與驗證。</p>
+<p>Waiting Studio 由一位位於台灣的軟體與 AI 應用工程師個人維護，具備資料處理、文字資訊擷取與前後端服務開發的實務經驗。開發這個網站的出發點很單純：把日常處理 PDF、圖片與檔案時最常見的繁瑣步驟，做成打開瀏覽器就能本機完成、免上傳、免註冊的小工具。</p>
 <p>除了這個網站，我們也發行同樣採用本機處理的 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Chrome 擴充功能「Waiting PDF 本機工具」</a>。網站在 2026 年 10 月上線，目前提供 ${toolPages.length} 個工具與 ${posts.length} 篇教學文章。</p>
 <h2>為什麼做這個網站</h2>
 <p>報帳、申請補助、投履歷、租屋時，最常要處理的正是身分證影本、薪資單、合約這類敏感文件；但多數線上 PDF 工具都要先把檔案上傳到對方的伺服器。我們想做一組「打開網頁就能用、檔案不離開裝置」的工具，所以整個網站是靜態網頁，所有處理都在您的瀏覽器中進行，原始碼公開在 <a href="${REPO}" rel="noopener">GitHub</a>，誰都可以檢查。</p>
+<h2>工具怎麼運作（100% 瀏覽器端）</h2>
+<ul>
+<li>網站是靜態 HTML／CSS／JavaScript，託管於 GitHub Pages；沒有後端 API 接收您的檔案。</li>
+<li>PDF 相關操作主要使用本站內建的 <strong>pdf-lib</strong>（讀寫 PDF）與 <strong>PDF.js</strong>（預覽縮圖）；壓縮、打包等另用 <strong>fflate</strong> 等開源函式庫。完整清單與授權見 <a href="../THIRD_PARTY_LICENSES.txt">第三方授權</a>。</li>
+<li>圖片壓縮在瀏覽器內以 WebAssembly 執行 MozJPEG、libwebp、PNG 量化（UPNG）與 OxiPNG；第一次使用時會從本站下載對應的 .wasm，之後可由瀏覽器快取。</li>
+<li>QR Code 以本站內建的 qrcode-generator（MIT）在本機產生；字數統計與密碼產生器同樣只在您的裝置上運算。</li>
+</ul>
 <h2>工具怎麼開發與測試</h2>
 <ul>
-<li>只使用 MIT、Apache-2.0、BSD 等寬鬆授權的開源函式庫（清單見 <a href="../THIRD_PARTY_LICENSES.txt">第三方授權</a>），全部放在本站，不從其他 CDN 載入。</li>
-<li>每次更新前，我們會用自動化測試在無頭瀏覽器中實際操作每一個工具：上傳範例檔、按下按鈕、檢查下載的 PDF 頁數與方向、圖片格式與大小，並確認處理過程沒有任何對外的上傳請求。</li>
+<li>只使用 MIT、Apache-2.0、BSD 等寬鬆授權的開源函式庫，全部放在本站 <code>vendor/</code>，不從其他 CDN 載入使用者檔案處理所需的程式。</li>
+<li>每次更新前，我們會用自動化測試（Puppeteer／無頭 Chrome）實際操作每一個工具：上傳合成範例檔、按下按鈕、檢查下載的 PDF 頁數與方向、圖片格式與大小，並確認處理過程沒有把使用者檔案對外上傳。</li>
 <li>使用者回報的問題會優先修正。例如曾有使用者回報圖片壓縮在「原尺寸」時檔案反而變大，我們因此改用 MozJPEG、PNG 量化等編碼器，並加上「不會比原檔大」的保護。</li>
 </ul>
-<h2>教學文章怎麼寫</h2>
-<p>教學文章由我們依照工具的實際行為撰寫：文中的按鈕名稱、選項與限制都對照程式碼確認；提到的檔案大小與壓縮比例，是我們用範例檔實際測出來的數字，並註明測試條件。各機關、網站的上傳限制可能變動，我們不會替特定網站背書，請以您使用的網站公告為準。發現內容錯誤或過時，歡迎來信指正，我們會更正並更新文章日期。</p>
+<h2>教學文章與實測數字怎麼來</h2>
+<p>教學文章由 Waiting Studio 依照工具的實際行為撰寫：文中的按鈕名稱、選項與限制都對照程式碼確認。提到的檔案大小與壓縮比例，是我們用<strong>自行產生的範例檔</strong>（非真實證件或個資）在註明的瀏覽器與日期下測得；文章會標示測試日期與條件。各機關、網站的上傳限制可能變動，我們不會替特定網站背書，請以您使用的網站公告為準。發現內容錯誤或過時，歡迎來信指正，我們會更正並更新文章的 <code>dateModified</code>／頁面日期。</p>
 <h2>營運方式</h2>
 <p>工具免費、免註冊、沒有使用次數限制。為了負擔維護成本，網站透過 Google AdSense 顯示一個固定的橫幅廣告，不使用彈出式或插頁式廣告，也不會放在下載按鈕旁邊；廣告與 Cookie 的說明見 <a href="../privacy/">隱私權政策</a>。本站不做任何分析追蹤。</p>
 <h2>聯絡我們</h2>
@@ -510,7 +523,7 @@ out.push(['contact/index.html', layout({ slug: 'contact', title: `聯絡我們�
     mainEntity: { '@type': 'Organization', name: BRAND, url: BASE, email: CONTACT } }],
   main: `<article class="card prose">
 <h2>電子郵件</h2>
-<p>任何問題、錯誤回報、功能建議、合作邀約，或「移除廣告」授權相關問題，請來信：</p>
+<p>任何問題、錯誤回報、功能建議、合作邀約，或廣告／授權相關問題，請來信：</p>
 <p style="text-align:center;margin:1.5em 0"><a href="mailto:${CONTACT}" class="btn primary lg">寄信到 ${CONTACT}</a></p>
 <p>我們通常會在 3 個工作天內回覆。</p>
 <h2>回報問題時請提供</h2>
@@ -532,7 +545,7 @@ out.push(['contact/index.html', layout({ slug: 'contact', title: `聯絡我們�
 </article>` })]);
 
 // Terms of use
-out.push(['terms/index.html', layout({ slug: 'terms', title: `使用條款｜${BRAND}`, desc: `${BRAND} 使用條款：免費提供的瀏覽器端 PDF 工具，使用方式、免責聲明、廣告與付費移除廣告說明。`, h1: '使用條款', lead: `最後更新：${LASTMOD}`, badge: false,
+out.push(['terms/index.html', layout({ slug: 'terms', title: `使用條款｜${BRAND}`, desc: `${BRAND} 使用條款：免費提供的瀏覽器端 PDF 工具，使用方式、免責聲明、廣告與移除廣告說明。`, h1: '使用條款', lead: `最後更新：${BUILD_DAY}`, badge: false,
   ld: [crumbs('使用條款', 'terms')],
   main: `<article class="card prose">
 <h2>1. 服務內容</h2>
@@ -546,26 +559,20 @@ out.push(['terms/index.html', layout({ slug: 'terms', title: `使用條款｜${B
 <h2>3. 免責聲明</h2>
 <p>本站依「現況」提供，不保證完全沒有錯誤或永遠可用。對於因使用或無法使用本站所造成的資料遺失或其他損害，在法律允許的範圍內，本站不負賠償責任。</p>
 <h2>4. 廣告與移除廣告</h2>
-<p>本站透過 Google AdSense 顯示固定橫幅廣告，不使用彈出式或插頁式廣告。廣告內容由 Google 提供，本站不為廣告主的商品或服務背書。授權碼可在 <a href="../remove-ads/">移除廣告</a> 頁面輸入，以在該瀏覽器隱藏廣告版位。廣告與 Cookie 的說明請見 <a href="../privacy/">隱私權政策</a>。</p>
+<p>本站透過 Google AdSense 顯示固定橫幅廣告，不使用彈出式或插頁式廣告。廣告內容由 Google 提供，本站不為廣告主的商品或服務背書。廣告與 Cookie 的說明請見 <a href="../privacy/">隱私權政策</a>；與廣告顯示或授權相關的說明見 <a href="../remove-ads/">移除廣告</a>。問題請來信 <a href="mailto:${CONTACT}">${CONTACT}</a>。</p>
 <h2>5. 智慧財產權</h2>
 <p>本站網頁內容與教學文章著作權屬 Waiting Studio 所有；程式碼依 MIT 授權公開於 <a href="${REPO}" rel="noopener">GitHub</a>，使用的第三方函式庫依其各自授權（見 <a href="../THIRD_PARTY_LICENSES.txt">第三方授權</a>）。</p>
 <h2>6. 條款變更與準據法</h2>
 <p>本條款如有修改，會在本頁更新日期。本條款以中華民國（台灣）法律為準據法。問題請來信 <a href="mailto:${CONTACT}">${CONTACT}</a>。</p>
 </article>` })]);
 
-// Remove ads (license key unlock)
-out.push(['remove-ads/index.html', layout({ slug: 'remove-ads', title: `移除廣告｜${BRAND}`, desc: `在此輸入 ${BRAND} 授權碼即可在此裝置隱藏廣告版位。`, h1: '移除廣告', lead: '輸入授權碼即可在此瀏覽器隱藏廣告版位。', badge: false, noindex: true, js: 'unlock.js',
-  main: `<div class="card">
-<p>本頁為輸入授權碼以移除廣告的功能頁面。若您持有授權碼，請在下方輸入並驗證；授權相關問題請來信 <a href="mailto:${CONTACT}">${CONTACT}</a> 詢問。</p>
-<form id="unlockForm" class="opts" autocomplete="off">
-  <label for="licenseKey" style="display:block">授權碼</label>
-  <input id="licenseKey" type="text" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" spellcheck="false">
-  <div><button class="btn primary" type="submit">驗證並啟用</button> <button id="unlockClear" class="btn hidden" type="button">清除此裝置的授權</button></div>
-</form>
-<div id="unlockMsg" class="status" role="status" aria-live="polite"></div>
-<p id="unlockState" class="hint"></p>
-<p class="hint">授權狀態只儲存在您瀏覽器的 localStorage；換瀏覽器或清除網站資料後需重新輸入。</p>
-</div>` })]);
+// Remove ads — honest status page (no broken license form while verification is not wired).
+out.push(['remove-ads/index.html', layout({ slug: 'remove-ads', title: `移除廣告｜${BRAND}`, desc: `${BRAND} 廣告顯示說明：本站以固定橫幅廣告維持免費營運；授權驗證相關問題請來信。`, h1: '移除廣告', lead: '關於本站廣告顯示的說明。', badge: false, noindex: true,
+  main: `<article class="card prose">
+<p>本站以 Google AdSense 顯示一個固定的橫幅廣告版位，維持工具免費、免註冊可用。不使用彈出式、插頁式、錨定或覆蓋畫面的廣告。</p>
+<p>本頁目前<strong>不提供</strong>授權碼輸入或線上驗證。若您對廣告顯示、隱私設定，或授權相關事項有疑問，請來信 <a href="mailto:${CONTACT}">${CONTACT}</a>，我們會依來信內容協助說明。</p>
+<p>廣告與 Cookie 的詳細說明請見 <a href="../privacy/">隱私權政策</a>；使用條款見 <a href="../terms/">使用條款</a>。</p>
+</article>` })]);
 
 // Blog / tutorials (no ad slot). Article + HowTo + FAQPage + BreadcrumbList JSON-LD.
 const toolBySlug = Object.fromEntries(toolPages.map((t) => [t.slug, t]));
@@ -580,6 +587,7 @@ for (const p of posts) {
   const main = `<article class="card prose">
     <p class="hint">發布：${p.date || BLOG_DATE}${p.updated ? `　更新：${p.updated}` : ''}　作者：Waiting Studio</p>
     ${p.answer}
+    ${blogShotsHtml(p.slug)}
     <div class="actions"><a class="btn primary lg" href="../../${p.tool}/">開啟「${p.toolName}」工具</a></div>
     <h2>${p.stepsTitle}</h2>
     <ol class="steps">${p.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
@@ -620,10 +628,23 @@ for (const [from, to] of Object.entries(REDIRECTS)) {
 
 for (const [f, html] of out) { const p = join(ROOT, f); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, html); }
 
-const indexed = ['', ...toolPages.map((p) => p.slug + '/'), 'blog/', ...posts.map((p) => `blog/${p.slug}/`), 'privacy/', 'extension-privacy/', 'about/', 'contact/', 'terms/'];
+// Explicit lastmod per indexed path (content dates — not rebuild stamping).
+const postMod = (p) => p.updated || p.date || BLOG_DATE;
+const LASTMOD_BY_PATH = {
+  '': BUILD_DAY,
+  ...Object.fromEntries(toolPages.map((p) => [p.slug + '/', BUILD_DAY])),
+  'blog/': BUILD_DAY,
+  ...Object.fromEntries(posts.map((p) => [`blog/${p.slug}/`, postMod(p)])),
+  'privacy/': BUILD_DAY,
+  'extension-privacy/': '2026-11-03',
+  'about/': BUILD_DAY,
+  'contact/': '2026-12-13', // PR #1 email CTA; unchanged in this PR
+  'terms/': BUILD_DAY,
+};
+const indexed = Object.keys(LASTMOD_BY_PATH);
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${indexed.map((s) => `  <url><loc>${BASE}${s}</loc><lastmod>${LASTMOD}</lastmod><priority>${s === '' ? '1.0' : /privacy|about|contact|terms/.test(s) ? '0.3' : /^blog\//.test(s) ? '0.7' : '0.9'}</priority></url>`).join('\n')}
+${indexed.map((s) => `  <url><loc>${BASE}${s}</loc><lastmod>${LASTMOD_BY_PATH[s]}</lastmod><priority>${s === '' ? '1.0' : /privacy|about|contact|terms|extension-privacy/.test(s) ? '0.3' : /^blog\//.test(s) ? '0.7' : '0.9'}</priority></url>`).join('\n')}
 </urlset>
 `);
 writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);

@@ -15,6 +15,7 @@
 <meta property="og:description" content="關於 Waiting Studio 本機 PDF 與 Waiting Studio：誰在維護這個網站、工具怎麼開發與測試、教學文章怎麼寫，以及聯絡與回報問題的方式。">
 <meta property="og:url" content="https://waitingstudio.com/about/">
 <meta name="theme-color" content="#2563eb">
+<link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 <meta name="google-adsense-account" content="ca-pub-8133376999866232">
@@ -36,17 +37,25 @@
   <article class="card prose">
 <h2>關於 Waiting Studio</h2>
 <p>Waiting Studio 本機 PDF（waitingstudio.com）由 Waiting Studio 製作與維護。Waiting Studio 是台灣的小型個人工作室，專注於製作簡單、尊重隱私的線上工具。我們相信實用的工具不該以犧牲使用者隱私為代價：所有檔案處理都在您的瀏覽器中完成，不會上傳到任何伺服器，也不會被我們或第三方取得。程式碼公開在 <a href="https://github.com/cvc016/pdf-local-tool" rel="noopener">GitHub</a>，任何人都可以檢視與驗證。</p>
+<p>Waiting Studio 由一位位於台灣的軟體與 AI 應用工程師個人維護，具備資料處理、文字資訊擷取與前後端服務開發的實務經驗。開發這個網站的出發點很單純：把日常處理 PDF、圖片與檔案時最常見的繁瑣步驟，做成打開瀏覽器就能本機完成、免上傳、免註冊的小工具。</p>
 <p>除了這個網站，我們也發行同樣採用本機處理的 <a href="https://chromewebstore.google.com/detail/agdlaedacpgaljedandnfmlomahkfjjd" rel="noopener" target="_blank">Chrome 擴充功能「Waiting PDF 本機工具」</a>。網站在 2026 年 10 月上線，目前提供 17 個工具與 14 篇教學文章。</p>
 <h2>為什麼做這個網站</h2>
 <p>報帳、申請補助、投履歷、租屋時，最常要處理的正是身分證影本、薪資單、合約這類敏感文件；但多數線上 PDF 工具都要先把檔案上傳到對方的伺服器。我們想做一組「打開網頁就能用、檔案不離開裝置」的工具，所以整個網站是靜態網頁，所有處理都在您的瀏覽器中進行，原始碼公開在 <a href="https://github.com/cvc016/pdf-local-tool" rel="noopener">GitHub</a>，誰都可以檢查。</p>
+<h2>工具怎麼運作（100% 瀏覽器端）</h2>
+<ul>
+<li>網站是靜態 HTML／CSS／JavaScript，託管於 GitHub Pages；沒有後端 API 接收您的檔案。</li>
+<li>PDF 相關操作主要使用本站內建的 <strong>pdf-lib</strong>（讀寫 PDF）與 <strong>PDF.js</strong>（預覽縮圖）；壓縮、打包等另用 <strong>fflate</strong> 等開源函式庫。完整清單與授權見 <a href="../THIRD_PARTY_LICENSES.txt">第三方授權</a>。</li>
+<li>圖片壓縮在瀏覽器內以 WebAssembly 執行 MozJPEG、libwebp、PNG 量化（UPNG）與 OxiPNG；第一次使用時會從本站下載對應的 .wasm，之後可由瀏覽器快取。</li>
+<li>QR Code 以本站內建的 qrcode-generator（MIT）在本機產生；字數統計與密碼產生器同樣只在您的裝置上運算。</li>
+</ul>
 <h2>工具怎麼開發與測試</h2>
 <ul>
-<li>只使用 MIT、Apache-2.0、BSD 等寬鬆授權的開源函式庫（清單見 <a href="../THIRD_PARTY_LICENSES.txt">第三方授權</a>），全部放在本站，不從其他 CDN 載入。</li>
-<li>每次更新前，我們會用自動化測試在無頭瀏覽器中實際操作每一個工具：上傳範例檔、按下按鈕、檢查下載的 PDF 頁數與方向、圖片格式與大小，並確認處理過程沒有任何對外的上傳請求。</li>
+<li>只使用 MIT、Apache-2.0、BSD 等寬鬆授權的開源函式庫，全部放在本站 <code>vendor/</code>，不從其他 CDN 載入使用者檔案處理所需的程式。</li>
+<li>每次更新前，我們會用自動化測試（Puppeteer／無頭 Chrome）實際操作每一個工具：上傳合成範例檔、按下按鈕、檢查下載的 PDF 頁數與方向、圖片格式與大小，並確認處理過程沒有把使用者檔案對外上傳。</li>
 <li>使用者回報的問題會優先修正。例如曾有使用者回報圖片壓縮在「原尺寸」時檔案反而變大，我們因此改用 MozJPEG、PNG 量化等編碼器，並加上「不會比原檔大」的保護。</li>
 </ul>
-<h2>教學文章怎麼寫</h2>
-<p>教學文章由我們依照工具的實際行為撰寫：文中的按鈕名稱、選項與限制都對照程式碼確認；提到的檔案大小與壓縮比例，是我們用範例檔實際測出來的數字，並註明測試條件。各機關、網站的上傳限制可能變動，我們不會替特定網站背書，請以您使用的網站公告為準。發現內容錯誤或過時，歡迎來信指正，我們會更正並更新文章日期。</p>
+<h2>教學文章與實測數字怎麼來</h2>
+<p>教學文章由 Waiting Studio 依照工具的實際行為撰寫：文中的按鈕名稱、選項與限制都對照程式碼確認。提到的檔案大小與壓縮比例，是我們用<strong>自行產生的範例檔</strong>（非真實證件或個資）在註明的瀏覽器與日期下測得；文章會標示測試日期與條件。各機關、網站的上傳限制可能變動，我們不會替特定網站背書，請以您使用的網站公告為準。發現內容錯誤或過時，歡迎來信指正，我們會更正並更新文章的 <code>dateModified</code>／頁面日期。</p>
 <h2>營運方式</h2>
 <p>工具免費、免註冊、沒有使用次數限制。為了負擔維護成本，網站透過 Google AdSense 顯示一個固定的橫幅廣告，不使用彈出式或插頁式廣告，也不會放在下載按鈕旁邊；廣告與 Cookie 的說明見 <a href="../privacy/">隱私權政策</a>。本站不做任何分析追蹤。</p>
 <h2>聯絡我們</h2>
