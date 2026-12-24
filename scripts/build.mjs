@@ -492,6 +492,7 @@ out.push(['about/index.html', layout({ slug: 'about', title: `關於我們｜${B
   main: `<article class="card prose">
 <h2>關於 Waiting Studio</h2>
 <p>${BRAND}（waitingstudio.com）由 Waiting Studio 製作與維護。Waiting Studio 是台灣的小型個人工作室，專注於製作簡單、尊重隱私的線上工具。我們相信實用的工具不該以犧牲使用者隱私為代價：所有檔案處理都在您的瀏覽器中完成，不會上傳到任何伺服器，也不會被我們或第三方取得。程式碼公開在 <a href="${REPO}" rel="noopener">GitHub</a>，任何人都可以檢視與驗證。</p>
+<p>Waiting Studio 由一位位於台灣的軟體與 AI 應用工程師個人維護，具備資料處理、文字資訊擷取與前後端服務開發的實務經驗。開發這個網站的出發點很單純：把日常處理 PDF、圖片與檔案時最常見的繁瑣步驟，做成打開瀏覽器就能本機完成、免上傳、免註冊的小工具。</p>
 <p>除了這個網站，我們也發行同樣採用本機處理的 <a href="${CHROME_EXT}" rel="noopener" target="_blank">Chrome 擴充功能「Waiting PDF 本機工具」</a>。網站在 2026 年 10 月上線，目前提供 ${toolPages.length} 個工具與 ${posts.length} 篇教學文章。</p>
 <h2>為什麼做這個網站</h2>
 <p>報帳、申請補助、投履歷、租屋時，最常要處理的正是身分證影本、薪資單、合約這類敏感文件；但多數線上 PDF 工具都要先把檔案上傳到對方的伺服器。我們想做一組「打開網頁就能用、檔案不離開裝置」的工具，所以整個網站是靜態網頁，所有處理都在您的瀏覽器中進行，原始碼公開在 <a href="${REPO}" rel="noopener">GitHub</a>，誰都可以檢查。</p>
