@@ -28,19 +28,19 @@ npm run test:live    # 對已部署網站執行同一測試
 第三方函式庫皆放在 `vendor/`（不使用 CDN），授權見 `THIRD_PARTY_LICENSES.txt`。
 
 ## 變現預留
-- 廣告：每個工具頁與首頁只有一個 `<aside class="ad-slot" data-ad-slot="article-banner">` 固定橫幅（728×90，AdSense slot `2128660140`），位於說明文章中段／工具區下方，遠離工具與下載按鈕；工具卡片內、完成畫面、隱私／關於／移除廣告／404／舊網址轉址頁都沒有廣告版位（無彈窗；不啟用 Auto ads）。
-- 移除廣告：`/remove-ads/` 貼上 Gumroad 授權碼 → `assets/unlock.js` 檢查格式並呼叫 `verifyWithGumroad()`（目前是 stub，見 TODO）→ 成功後寫入 localStorage（`adFreeLicense`），`html.ad-free` 隱藏廣告。
-- 若日後加入廣告網路，需同步調整 CSP 與隱私聲明。
+- 廣告：每個工具頁與首頁只有一個 `<aside class="ad-slot" data-ad-slot="article-banner">` 響應式橫幅（AdSense slot `2128660140`，`data-ad-format="auto"` + `data-full-width-responsive`），位於說明文章中段／工具區下方，遠離工具與下載按鈕；工具卡片內、完成畫面、隱私／關於／移除廣告／404／舊網址轉址頁都沒有廣告版位（無彈窗；不啟用 Auto ads）。
+- 移除廣告：`/remove-ads/` 為說明頁（noindex）；目前不提供授權碼輸入表單。廣告相關問題請來信。
+- 教學／工具頁插圖來源：`assets/img/`（由 `scripts/capture-visuals.mjs` 以本機無頭瀏覽器對合成範例檔截圖），註冊於 `scripts/visuals.mjs`。
 
 ## Google AdSense
 
-`scripts/build.mjs` 頂端的 `ADSENSE_CLIENT`（預設 `ca-pub-8133376999866232`）與 `ADSENSE_SLOT`（預設 `2128660140`，單元 waitingstudio-banner 728×90）。環境變數 `ADSENSE_CLIENT=` 或 `ADSENSE_SLOT=` 設為空字串可分別關閉腳本／版位。設定後 `npm run build` 會：
+`scripts/build.mjs` 頂端的 `ADSENSE_CLIENT`（預設 `ca-pub-8133376999866232`）與 `ADSENSE_SLOT`（預設 `2128660140`）。環境變數 `ADSENSE_CLIENT=` 或 `ADSENSE_SLOT=` 設為空字串可分別關閉腳本／版位。設定後 `npm run build` 會：
 
 - 在 `<head>` 加入 `google-adsense-account` meta 與 adsbygoogle.js（async，不阻塞），
-- 把固定橫幅版位（`.ad-slot`，保留 90px 高度避免版面位移）換成 `<ins class="adsbygoogle">`，
+- 把響應式橫幅版位（`.ad-slot`）換成官方 `<ins class="adsbygoogle" data-ad-format="auto" data-full-width-responsive="true">`（不再用 CSS `transform:scale`），
 - 放寬 CSP 允許 Google 廣告網域，產生 `ads.txt`，並更新頁尾／隱私權政策文字。
-- 已購買「移除廣告」的使用者：`common.js` 偵測到授權後隱藏版位且不呼叫 `adsbygoogle.push`。
+- 若 localStorage 有有效的 ad-free 標記：`common.js` 會隱藏版位且不呼叫 `adsbygoogle.push`。
 
-只使用固定橫幅，不使用彈出、插頁、錨定或覆蓋式廣告（在 AdSense「自動廣告」中請保持關閉）。
+只使用單一橫幅，不使用彈出、插頁、錨定或覆蓋式廣告（在 AdSense「自動廣告」中請保持關閉）。
 
 EEA/英國/瑞士同意聲明：不自行撰寫，請在 AdSense →「隱私權與訊息」建立 Google 認證 CMP 的 GDPR 訊息（免費），Google 會自動透過同一支 adsbygoogle.js 顯示。CSP 已允許 `fundingchoicesmessages.google.com`。
