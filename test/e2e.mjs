@@ -86,7 +86,7 @@ try {
   // Landing + SEO basics
   await open('');
   ok((await page.$$('h1')).length === 1 && (await page.title()).includes('PDF'), 'landing: one h1 + title');
-  for (const s of ['merge-pdf/', 'split-pdf/', 'delete-pdf-pages/', 'rotate-pdf/', 'reorder-pdf-pages/', 'jpg-to-pdf/', 'heic-to-pdf/', 'compress-pdf/', 'pdf-to-jpg/', 'compress-image/', 'image-converter/', 'resize-image/', 'watermark-image/', 'add-page-numbers-to-pdf/', 'qr-code-generator/', 'word-counter/', 'password-generator/', 'blog/strong-password-guide/', 'blog/qr-code-never-expire/', 'blog/wifi-qr-code-for-shop/', 'privacy/', 'about/', 'contact/', 'terms/', 'remove-ads/', 'sitemap.xml', 'robots.txt', 'THIRD_PARTY_LICENSES.txt']) {
+  for (const s of ['merge-pdf/', 'split-pdf/', 'delete-pdf-pages/', 'rotate-pdf/', 'reorder-pdf-pages/', 'jpg-to-pdf/', 'heic-to-pdf/', 'photos-to-document/', 'compress-pdf/', 'pdf-to-jpg/', 'compress-image/', 'image-converter/', 'resize-image/', 'watermark-image/', 'add-page-numbers-to-pdf/', 'qr-code-generator/', 'word-counter/', 'password-generator/', 'blog/strong-password-guide/', 'blog/qr-code-never-expire/', 'blog/wifi-qr-code-for-shop/', 'privacy/', 'about/', 'contact/', 'terms/', 'remove-ads/', 'sitemap.xml', 'robots.txt', 'THIRD_PARTY_LICENSES.txt']) {
     const r = await page.goto(BASE + s); ok(r.status() === 200, `GET ${s} → ${r.status()}`);
   }
 
@@ -209,6 +209,70 @@ try {
   ok(d.getPageCount() === 2, `image→pdf: 2 pages (${d.getPageCount()})`);
   const sz = d.getPages().map((p) => `${Math.round(p.getWidth())}x${Math.round(p.getHeight())}`);
   ok(sz.join() === '842x595,595x842', `image→pdf: A4 auto orientation (${sz})`);
+
+  // ---- JPG → PDF grouping: choose which photos share a page
+  await open('jpg-to-pdf/');
+  await (await page.$('#file')).uploadFile(png, jpg);
+  await page.waitForFunction(() => document.querySelectorAll('#list li .thumb img').length === 2 && !document.querySelector('#go').disabled);
+  await page.click('#groupPages');
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 2 && document.querySelectorAll('#preview canvas').length === 2);
+  await page.click('#pageCards .pagecard[data-page="1"] [data-page-act="mergePrev"]');
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 1 && document.querySelectorAll('#preview canvas').length === 1);
+  ok(await page.$eval('#previewMeta', (e) => /預覽 1 頁/.test(e.textContent) && /每頁張數：2/.test(e.textContent)), 'jpg-to-pdf: grouping preview is 1 page with 2 photos');
+  r = await download(() => page.click('#go'));
+  d = await PDFDocument.load(r.bytes);
+  ok(d.getPageCount() === 1, `jpg-to-pdf: grouped PDF 1 page (${d.getPageCount()})`);
+  ok(await page.evaluate(() => document.body.innerText.includes('自訂哪些照片放同一頁') && !document.body.innerText.includes('這個工具是每張圖片一頁')), 'jpg-to-pdf FAQ describes custom grouping');
+
+  // ---- PHOTOS → DOCUMENT: multi-up layout, PDF + Word
+  const shotA = join(OUT, 'shot-a.jpg'), shotB = join(OUT, 'shot-b.png'), shotC = join(OUT, 'shot-c.jpg'), shotD = join(OUT, 'shot-d.jpg'), shotE = join(OUT, 'shot-e.jpg');
+  await page.setViewport({ width: 800, height: 600 });
+  await page.setContent('<div style="width:640px;height:420px;background:linear-gradient(135deg,#f97316,#2563eb)"></div>');
+  await page.screenshot({ path: shotA, type: 'jpeg', clip: { x: 0, y: 0, width: 640, height: 420 } });
+  await page.setContent('<div style="width:400px;height:520px;background:linear-gradient(#16a34a,#facc15)"></div>');
+  await page.screenshot({ path: shotB, clip: { x: 0, y: 0, width: 400, height: 520 } });
+  await page.setContent('<div style="width:500px;height:360px;background:#7c3aed"></div>');
+  await page.screenshot({ path: shotC, type: 'jpeg', clip: { x: 0, y: 0, width: 500, height: 360 } });
+  await page.setContent('<div style="width:480px;height:480px;background:#0ea5e9"></div>');
+  await page.screenshot({ path: shotD, type: 'jpeg', clip: { x: 0, y: 0, width: 480, height: 480 } });
+  await page.setContent('<div style="width:520px;height:300px;background:#ef4444"></div>');
+  await page.screenshot({ path: shotE, type: 'jpeg', clip: { x: 0, y: 0, width: 520, height: 300 } });
+  await page.setViewport({ width: 1200, height: 900 });
+  await open('photos-to-document/');
+  ok((await page.title()).includes('照片整理成 PDF'), 'photodoc: title');
+  await (await page.$('#file')).uploadFile(shotA, shotB, shotC, shotD, shotE);
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagephotos li .thumb img').length === 5 && !document.querySelector('#goPdf').disabled);
+  await page.waitForFunction(() => document.querySelectorAll('#preview canvas').length === 2);
+  ok(await page.$eval('#previewMeta', (e) => /預覽 2 頁/.test(e.textContent) && /每頁張數：4、1/.test(e.textContent)), 'photodoc: live preview 2 pages at 4-up');
+  await page.$eval('#docTitle', (e) => { e.value = '十二月報帳收據'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.$eval('#pageCards .pagephotos li:nth-child(1) .cap', (e) => { e.value = '計程車資 2026/12/03'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('[data-fill="2"]');
+  await page.waitForFunction(() => /每頁張數：2、2、1/.test(document.querySelector('#previewMeta').textContent) && document.querySelectorAll('#preview canvas').length === 3);
+  ok(true, 'photodoc: 2-up preview updates to 3 pages');
+  await page.click('[data-fill="1"]');
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 5 && /每頁張數：1、1、1、1、1/.test(document.querySelector('#previewMeta').textContent));
+  await page.click('#pageCards .pagecard[data-page="1"] [data-page-act="mergePrev"]');
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 4 && /每頁張數：2、1、1、1/.test(document.querySelector('#previewMeta').textContent));
+  await page.click('#pageCards .pagecard[data-page="3"] [data-page-act="mergePrev"]');
+  await page.waitForFunction(() => document.querySelectorAll('#preview canvas').length === 3 && /每頁張數：2、1、2/.test(document.querySelector('#previewMeta').textContent));
+  ok(true, 'photodoc: custom grouping 2+1+2');
+  r = await download(() => page.click('#goPdf'));
+  d = await PDFDocument.load(r.bytes);
+  ok(r.name.endsWith('.pdf') && d.getPageCount() === 3, `photodoc: PDF 3 pages (${d.getPageCount()} ${r.name})`);
+  ok(d.getPages().every((p) => Math.round(p.getWidth()) === 595 && Math.round(p.getHeight()) === 842), 'photodoc: A4 portrait pages');
+  const xo2 = d.getPages().map((p) => { const x = p.node.Resources()?.lookup(PDFName.of('XObject')); return x ? x.keys().length : 0; });
+  ok(xo2[0] >= 3, `photodoc: first page has photos + title/captions as images (${xo2})`);
+  r = await download(() => page.click('#goDocx'));
+  ok(r.name.endsWith('.docx') && r.bytes[0] === 0x50 && r.bytes[1] === 0x4b, `photodoc: docx zip magic (${r.name})`);
+  const dz = unzipSync(new Uint8Array(r.bytes)), dn = Object.keys(dz);
+  const docXml = Buffer.from(dz['word/document.xml'] || []).toString('utf8');
+  const ctypes = Buffer.from(dz['[Content_Types].xml'] || []).toString('utf8');
+  ok(dn.includes('[Content_Types].xml') && dn.includes('word/document.xml') && dn.includes('_rels/.rels') && dn.some((n) => n.startsWith('word/media/')), `photodoc: docx parts ${dn.filter((n) => !n.startsWith('word/media/')).join(',')}`);
+  ok(/wordprocessingml.document.main/.test(ctypes) && /十二月報帳收據/.test(docXml) && /計程車資 2026\/12\/03/.test(docXml) && /<w:drawing>/.test(docXml) && /a:blip/.test(docXml), 'photodoc: docx has title, editable caption, embedded drawings');
+  await open('jpg-to-pdf/');
+  ok(await page.evaluate(() => document.body.innerText.includes('照片整理成 PDF') && !!document.querySelector('a[href="../photos-to-document/"]')), 'jpg-to-pdf FAQ links to photos-to-document');
+  const sm2 = await page.evaluate(async (u) => (await fetch(u)).text(), BASE + 'sitemap.xml');
+  ok(sm2.includes('/photos-to-document/'), 'sitemap: photos-to-document listed');
 
   // ---- PDF COMPRESS: image-heavy PDF gets smaller, page sizes kept
   const E = await (async () => {
@@ -442,6 +506,43 @@ try {
   await page.setViewport({ width: 375, height: 740, isMobile: true, hasTouch: true });
   await open('rotate-pdf/');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'mobile: no horizontal overflow');
+
+  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await open('photos-to-document/');
+  await (await page.$('#file')).uploadFile(shotA, shotB, shotC, shotD);
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagephotos li').length === 4 && document.querySelectorAll('#preview canvas').length >= 1);
+  const mobileBox = await page.evaluate(() => {
+    const overflow = document.documentElement.scrollWidth <= innerWidth + 1;
+    const items = [...document.querySelectorAll('#pageCards .pagephotos li')].map((li) => {
+      const cap = li.querySelector('.cap').getBoundingClientRect();
+      const acts = li.querySelector('.phacts').getBoundingClientRect();
+      const overlap = !(cap.bottom <= acts.top + 1 || acts.bottom <= cap.top + 1 || cap.right <= acts.left + 1 || acts.right <= cap.left + 1);
+      return { overlap, capW: cap.width, liW: li.getBoundingClientRect().width };
+    });
+    const btns = [...document.querySelectorAll('#goPdf, #goDocx')].map((b) => b.getBoundingClientRect());
+    const btnOverlap = btns.length === 2 && !(btns[0].bottom <= btns[1].top + 1 || btns[1].bottom <= btns[0].top + 1 || btns[0].right <= btns[1].left + 1 || btns[1].right <= btns[0].left + 1);
+    return { overflow, items, btnOverlap, preview: document.querySelectorAll('#preview canvas').length, cards: document.querySelectorAll('#pageCards .pagecard').length };
+  });
+  ok(mobileBox.overflow, 'photodoc mobile 390: no horizontal overflow');
+  ok(mobileBox.items.every((x) => !x.overlap && x.capW > 120), `photodoc mobile 390: caption/buttons do not overlap (${JSON.stringify(mobileBox.items)})`);
+  ok(!mobileBox.btnOverlap, 'photodoc mobile 390: PDF/Word buttons do not overlap');
+  ok(mobileBox.preview >= 1, 'photodoc mobile 390: preview visible');
+  ok(mobileBox.cards >= 1, 'photodoc mobile 390: page cards visible');
+
+  await open('jpg-to-pdf/');
+  await (await page.$('#file')).uploadFile(shotA, shotB, shotC);
+  await page.waitForFunction(() => document.querySelectorAll('#list li').length === 3 && !document.querySelector('#go').disabled);
+  await page.click('#groupPages');
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 3 && document.querySelectorAll('#preview canvas').length === 3);
+  await page.click('#pageCards .pagecard[data-page="1"] [data-page-act="mergePrev"]');
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 2 && document.querySelectorAll('#preview canvas').length === 2);
+  const jpgMobile = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth <= innerWidth + 1,
+    cards: document.querySelectorAll('#pageCards .pagecard').length,
+    preview: document.querySelectorAll('#preview canvas').length,
+  }));
+  ok(jpgMobile.overflow, 'jpg-to-pdf mobile 390: grouping UI no horizontal overflow');
+  ok(jpgMobile.cards === 2 && jpgMobile.preview === 2, `jpg-to-pdf mobile 390: grouped preview (${JSON.stringify(jpgMobile)})`);
 
   ok(external.length === 0, `no external network requests (${external.length}) ${external.slice(0, 3).join(' ')}`);
   ok(errors.length === 0, `no console/page errors ${errors.slice(0, 3).join(' | ')}`);
