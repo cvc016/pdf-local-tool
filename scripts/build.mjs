@@ -38,7 +38,7 @@ const ADS_HEAD = ADS ? `<meta name="google-adsense-account" content="${ADSENSE_C
 
 const ICON = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="2" width="22" height="28" rx="4" fill="#2563eb"/><path d="M11 12h10M11 17h10M11 22h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const UP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>`;
-const NAV = { merge: '合併', split: '分割', delete: '刪除頁面', rotate: '旋轉', reorder: '排序', img: 'JPG 轉 PDF', heic: 'HEIC 轉 PDF', compress: '壓縮 PDF', pdf2img: 'PDF 轉 JPG', imgc: '圖片壓縮', imgconv: '圖片轉檔', imgresize: '改尺寸', imgwm: '浮水印', pagenum: '加頁碼', words: '字數統計', pass: '密碼產生器', qr: 'QR Code' };
+const NAV = { merge: '合併', split: '分割', delete: '刪除頁面', rotate: '旋轉', reorder: '排序', img: 'JPG 轉 PDF', heic: 'HEIC 轉 PDF', photodoc: '照片排版', compress: '壓縮 PDF', pdf2img: 'PDF 轉 JPG', imgc: '圖片壓縮', imgconv: '圖片轉檔', imgresize: '改尺寸', imgwm: '浮水印', pagenum: '加頁碼', words: '字數統計', pass: '密碼產生器', qr: 'QR Code' };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (s) => s.replace(/<[^>]+>/g, '');
 
@@ -60,18 +60,39 @@ const organize = (tb, hint) => `<div class="card tool">${drop(PDF, false, '選�
   ${statusBox}
 </div></div>`;
 const reset = `<button id="resetAll" class="btn sm">復原全部</button>`;
+const fillBar = `<div class="fillbar" role="group" aria-label="快速排版">
+    <span class="filllab">快速排版</span>
+    <button type="button" class="btn sm" data-fill="1">每頁 1 張</button>
+    <button type="button" class="btn sm" data-fill="2">每頁 2 張</button>
+    <button type="button" class="btn sm" data-fill="4">每頁 4 張</button>
+    <button type="button" class="btn sm" data-fill="6">每頁 6 張</button>
+  </div>`;
+const pagePreview = `<div class="docprev-wrap">
+    <h2>頁面預覽</h2>
+    <p id="previewMeta" class="hint"></p>
+    <div id="preview" class="docprev" aria-live="polite"></div>
+  </div>`;
+
 const img = (heic) => `<div class="card tool">
 ${heic ? `<p id="heicNote" class="notice hidden">⚠️ 您目前的瀏覽器可能無法讀取 HEIC。建議在 iPhone、iPad 或 Mac 上用 Safari 開啟本頁；JPG、PNG 不受影響。</p>` : ''}
 ${drop(heic ? 'image/heic,image/heif,.heic,.heif,image/*' : 'image/*,.heic,.heif', true, heic ? '選擇或拖放 HEIC 照片' : '選擇或拖放圖片', heic ? '也可以混合 JPG、PNG' : '支援 JPG、PNG、WebP；可一次選擇多張')}
 <div id="work" class="hidden">
   <div class="toolbar"><strong id="summary" class="grow"></strong><button id="clear" class="btn sm">全部清除</button></div>
   <ul id="list" class="flist"></ul>
+  <div id="groupPanel" class="grouppanel hidden">
+    <p class="hint">照片依頁面分組。可先用快速排版，再把指定照片併到同一頁，或從某一張開始新的一頁。各頁張數可以不同。</p>
+    ${fillBar}
+    <div id="pageCards" class="pagecards"></div>
+    ${pagePreview}
+  </div>
   <div style="margin-top:10px">${drop('image/*,.heic,.heif', true, '加入更多圖片', '', 'more', 'file2', true)}</div>
   <div class="opts" style="margin-top:14px">
     <fieldset><legend>版面設定</legend>
       <label>紙張 <select id="size"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">與圖片相同大小</option></select></label>
       <label>方向 <select id="orient"><option value="auto">自動</option><option value="portrait">直向</option><option value="landscape">橫向</option></select></label>
       <label>邊界 <select id="margin"><option value="0">無</option><option value="20" selected>小</option><option value="40">大</option></select></label>
+      <div><label><input id="groupPages" type="checkbox"> 自訂哪些照片放同一頁</label></div>
+      <p id="fitHint" class="hint hidden">同一頁放多張照片時，紙張會改用 A4。</p>
     </fieldset>
   </div>
   <div class="actions"><button id="go" class="btn primary lg" disabled>轉換成 PDF 並下載</button></div>
@@ -129,6 +150,31 @@ const TOOLS = {
   reorder: { js: 'organize.js', suffix: '已排序', html: () => organize(`<button id="reverse" class="btn sm">⇅ 反轉順序</button>${reset}`, '拖曳縮圖調整順序（手機請按住 ⠿ 拖曳）；也可以旋轉 ↺↻ 或刪除 🗑。') },
   img: { js: 'img2pdf.js', html: () => img(false) },
   heic: { js: 'img2pdf.js', html: () => img(true) },
+  photodoc: { js: 'photosdoc.js', html: () => `<div class="card tool">
+<p id="heicNote" class="notice hidden">⚠️ 您目前的瀏覽器可能無法讀取 HEIC。建議在 iPhone、iPad 或 Mac 上用 Safari 開啟本頁；JPG、PNG 不受影響。</p>
+${drop('image/*,.heic,.heif', true, '選擇或拖放照片', '支援 JPG、PNG、WebP；可一次選擇多張')}
+<div id="work" class="hidden">
+  <div class="toolbar"><strong id="summary" class="grow"></strong><button id="clear" class="btn sm">全部清除</button></div>
+  <p class="hint">照片依頁面分組。預設每頁 4 張；可改快速排版，或把指定照片併頁、拆頁。各頁張數可以不同。</p>
+  ${fillBar}
+  <div id="pageCards" class="pagecards"></div>
+  <div style="margin-top:10px">${drop('image/*,.heic,.heif', true, '加入更多照片', '', 'more', 'file2', true)}</div>
+  <div class="opts" style="margin-top:14px">
+    <fieldset><legend>文件內容</legend>
+      <label style="display:block;margin:4px 0">文件標題（選填，印在第一頁） <input id="docTitle" type="text" maxlength="80" placeholder="例如：12 月報帳收據"></label>
+      <label>圖說預設 <select id="capDefault"><option value="filename" selected>使用檔名</option><option value="blank">空白</option></select></label>
+    </fieldset>
+    <fieldset><legend>版面設定</legend>
+      <label>紙張 <select id="size"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
+      <label>方向 <select id="orient"><option value="portrait">直向</option><option value="landscape">橫向</option></select></label>
+      <label>邊界 <select id="margin"><option value="18">小</option><option value="36" selected>中</option><option value="54">大</option></select></label>
+      <label>畫質 <select id="quality"><option value="0.86">清晰</option><option value="0.8" selected>標準</option><option value="0.7">較小</option></select></label>
+    </fieldset>
+  </div>
+  ${pagePreview}
+  <div class="actions"><button id="goPdf" class="btn primary lg" disabled>下載 PDF</button><button id="goDocx" class="btn lg" disabled>下載 Word</button></div>
+  ${statusBox}
+</div></div>` },
   compress: { js: 'compress.js', html: () => `<div class="card tool">${drop(PDF, false, '選擇或拖放一個 PDF 檔案', '檔案只在您的瀏覽器中壓縮，不會上傳')}
 <div id="work" class="hidden">
   <div class="toolbar"><strong id="fname" class="grow"></strong><button id="reset" class="btn sm">換一個檔案</button></div>
@@ -402,7 +448,7 @@ const homeMain = `<article class="card prose">
 <h2>常見情境：該用哪個工具？</h2>
 <ul>
 <li><strong>報名或求職網站說附件太大：</strong>用 <a href="compress-pdf/">壓縮 PDF</a>。掃描檔與照片型 PDF 效果最好（我們實測 5 頁掃描檔從 5.0 MB 壓到 854 KB）；Word 匯出的文字型 PDF 通常本來就小，詳見 <a href="blog/compress-pdf-under-size-limit/">PDF 太大無法上傳怎麼辦</a>。</li>
-<li><strong>手機拍了幾張收據或作業，要交一個 PDF：</strong>先用 <a href="compress-image/">圖片壓縮</a> 把最長邊縮到 1920 px，再用 <a href="jpg-to-pdf/">JPG 轉 PDF</a> 合成，檔案會比直接用原圖小很多。</li>
+<li><strong>手機拍了幾張收據或作業，要交一個 PDF：</strong>若一張照片一頁即可，先用 <a href="compress-image/">圖片壓縮</a> 把最長邊縮到 1920 px，再用 <a href="jpg-to-pdf/">JPG 轉 PDF</a> 合成。若要自己指定哪些照片放同一頁、加上圖說，或交出 Word，請用 <a href="photos-to-document/">照片整理成 PDF／Word</a>；JPG 轉 PDF 也可勾選「自訂哪些照片放同一頁」。</li>
 <li><strong>只需要長篇 PDF 的其中幾頁：</strong>用 <a href="split-pdf/">PDF 分割</a> 輸入「1-3, 5」這樣的頁碼範圍。</li>
 <li><strong>掃描檔順序亂掉、有的頁面倒過來：</strong>用 <a href="reorder-pdf-pages/">PDF 頁面排序</a>，可以同時旋轉與刪頁；整理流程可參考 <a href="blog/organize-scanned-pdf/">掃描檔整理教學</a>。</li>
 <li><strong>要把身分證影本傳給店家或房東：</strong>用 <a href="watermark-image/">圖片加浮水印</a>，寫清楚用途與日期，見 <a href="blog/id-card-copy-watermark/">證件影本浮水印怎麼寫</a>。</li>
@@ -549,7 +595,7 @@ out.push(['terms/index.html', layout({ slug: 'terms', title: `使用條款｜${B
   ld: [crumbs('使用條款', 'terms')],
   main: `<article class="card prose">
 <h2>1. 服務內容</h2>
-<p>${BRAND}（${BASE}，以下稱「本站」）由 Waiting Studio 提供，是免費的線上 PDF 工具，包括合併、分割、刪除頁面、旋轉、排序、壓縮、PDF 轉圖片、圖片轉 PDF 與圖片壓縮。所有檔案處理都在您的瀏覽器中完成，不會上傳到本站。使用本站即表示您同意本條款。</p>
+<p>${BRAND}（${BASE}，以下稱「本站」）由 Waiting Studio 提供，是免費的線上 PDF 工具，包括合併、分割、刪除頁面、旋轉、排序、壓縮、PDF 轉圖片、圖片轉 PDF、照片整理成 PDF／Word 與圖片壓縮。所有檔案處理都在您的瀏覽器中完成，不會上傳到本站。使用本站即表示您同意本條款。</p>
 <h2>2. 您的責任</h2>
 <ul>
 <li>請只處理您有權使用的檔案，並遵守著作權及相關法令。</li>
@@ -633,6 +679,9 @@ const postMod = (p) => p.updated || p.date || BLOG_DATE;
 const LASTMOD_BY_PATH = {
   '': BUILD_DAY,
   ...Object.fromEntries(toolPages.map((p) => [p.slug + '/', BUILD_DAY])),
+  'photos-to-document/': '2027-01-01',
+  'jpg-to-pdf/': '2027-01-01',
+  'heic-to-pdf/': '2027-01-01',
   'blog/': BUILD_DAY,
   ...Object.fromEntries(posts.map((p) => [`blog/${p.slug}/`, postMod(p)])),
   'privacy/': BUILD_DAY,

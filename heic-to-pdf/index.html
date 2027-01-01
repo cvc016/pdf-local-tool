@@ -26,7 +26,7 @@
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="site"><div class="wrap">
   <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="2" width="22" height="28" rx="4" fill="#2563eb"/><path d="M11 12h10M11 17h10M11 22h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span>Waiting Studio 本機 PDF</span></a>
-  <nav class="tools" aria-label="工具"><span class="ngrp"><span class="nlab">PDF 整理</span><a href="../merge-pdf/">合併</a><a href="../split-pdf/">分割</a><a href="../delete-pdf-pages/">刪除頁面</a><a href="../rotate-pdf/">旋轉</a><a href="../reorder-pdf-pages/">排序</a><a href="../add-page-numbers-to-pdf/">加頁碼</a></span><span class="ngrp"><span class="nlab">PDF 轉換</span><a href="../compress-pdf/">壓縮 PDF</a><a href="../pdf-to-jpg/">PDF 轉 JPG</a><a href="../jpg-to-pdf/">JPG 轉 PDF</a><a href="../heic-to-pdf/" aria-current="page">HEIC 轉 PDF</a></span><span class="ngrp"><span class="nlab">圖片</span><a href="../compress-image/">圖片壓縮</a><a href="../image-converter/">圖片轉檔</a><a href="../resize-image/">改尺寸</a><a href="../watermark-image/">浮水印</a></span><span class="ngrp"><span class="nlab">文字／產生器</span><a href="../qr-code-generator/">QR Code</a><a href="../word-counter/">字數統計</a><a href="../password-generator/">密碼產生器</a></span></nav>
+  <nav class="tools" aria-label="工具"><span class="ngrp"><span class="nlab">PDF 整理</span><a href="../merge-pdf/">合併</a><a href="../split-pdf/">分割</a><a href="../delete-pdf-pages/">刪除頁面</a><a href="../rotate-pdf/">旋轉</a><a href="../reorder-pdf-pages/">排序</a><a href="../add-page-numbers-to-pdf/">加頁碼</a></span><span class="ngrp"><span class="nlab">PDF 轉換</span><a href="../compress-pdf/">壓縮 PDF</a><a href="../pdf-to-jpg/">PDF 轉 JPG</a><a href="../jpg-to-pdf/">JPG 轉 PDF</a><a href="../heic-to-pdf/" aria-current="page">HEIC 轉 PDF</a><a href="../photos-to-document/">照片排版</a></span><span class="ngrp"><span class="nlab">圖片</span><a href="../compress-image/">圖片壓縮</a><a href="../image-converter/">圖片轉檔</a><a href="../resize-image/">改尺寸</a><a href="../watermark-image/">浮水印</a></span><span class="ngrp"><span class="nlab">文字／產生器</span><a href="../qr-code-generator/">QR Code</a><a href="../word-counter/">字數統計</a><a href="../password-generator/">密碼產生器</a></span></nav>
 </div></header>
 <main id="main" class="wrap">
   <section class="hero">
@@ -44,6 +44,22 @@
 <div id="work" class="hidden">
   <div class="toolbar"><strong id="summary" class="grow"></strong><button id="clear" class="btn sm">全部清除</button></div>
   <ul id="list" class="flist"></ul>
+  <div id="groupPanel" class="grouppanel hidden">
+    <p class="hint">照片依頁面分組。可先用快速排版，再把指定照片併到同一頁，或從某一張開始新的一頁。各頁張數可以不同。</p>
+    <div class="fillbar" role="group" aria-label="快速排版">
+    <span class="filllab">快速排版</span>
+    <button type="button" class="btn sm" data-fill="1">每頁 1 張</button>
+    <button type="button" class="btn sm" data-fill="2">每頁 2 張</button>
+    <button type="button" class="btn sm" data-fill="4">每頁 4 張</button>
+    <button type="button" class="btn sm" data-fill="6">每頁 6 張</button>
+  </div>
+    <div id="pageCards" class="pagecards"></div>
+    <div class="docprev-wrap">
+    <h2>頁面預覽</h2>
+    <p id="previewMeta" class="hint"></p>
+    <div id="preview" class="docprev" aria-live="polite"></div>
+  </div>
+  </div>
   <div style="margin-top:10px">
 <div id="more" class="drop compact" role="button" tabindex="0" aria-label="加入更多圖片">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><div class="big">加入更多圖片</div>
@@ -54,6 +70,8 @@
       <label>紙張 <select id="size"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">與圖片相同大小</option></select></label>
       <label>方向 <select id="orient"><option value="auto">自動</option><option value="portrait">直向</option><option value="landscape">橫向</option></select></label>
       <label>邊界 <select id="margin"><option value="0">無</option><option value="20" selected>小</option><option value="40">大</option></select></label>
+      <div><label><input id="groupPages" type="checkbox"> 自訂哪些照片放同一頁</label></div>
+      <p id="fitHint" class="hint hidden">同一頁放多張照片時，紙張會改用 A4。</p>
     </fieldset>
   </div>
   <div class="actions"><button id="go" class="btn primary lg" disabled>轉換成 PDF 並下載</button></div>
@@ -64,7 +82,9 @@
     <figure class="shot"><img src="../assets/img/heic-to-pdf-ui.webp" alt="HEIC 轉 PDF 工具頁面與上傳區域畫面" width="960" height="520" loading="lazy" decoding="async"><figcaption>HEIC 需瀏覽器原生支援（例如 Safari）</figcaption></figure>
     <h2>HEIC 轉 PDF怎麼做？4 個步驟完成</h2>
     <ol class="steps"><li>在 iPhone、iPad 或 Mac 上用 Safari 開啟本頁。</li><li>選擇或拖曳 HEIC 照片進來，可以一次選取多張，也可以和 JPG、PNG 混合。</li><li>調整順序、紙張大小與邊界。</li><li>按「轉換成 PDF 並下載」，儲存轉好的 PDF。</li></ol>
-    <h2>電腦上的 HEIC 檔怎麼轉？</h2>
+    <h2>可以把多張 HEIC 放在同一頁嗎？</h2>
+<p>可以。預設仍是每張照片一頁。勾選「自訂哪些照片放同一頁」後，可用頁面卡片決定每一頁放哪幾張，操作與 <a href="../jpg-to-pdf/">JPG 轉 PDF</a> 相同。</p>
+<h2>電腦上的 HEIC 檔怎麼轉？</h2>
 <p>Mac 的 Safari 可以直接讀取 HEIC，照上面的步驟操作即可。Windows 或 Chrome 目前大多無法在瀏覽器內解碼 HEIC，若您選擇的 HEIC 無法讀取，清單中會顯示提示。這時可以：在 iPhone 的「設定 &gt; 相機 &gt; 格式」選擇「最相容」，之後拍的照片就會是 JPG；或在 Mac 的「預覽程式」把照片輸出成 JPG，再使用 <a href="../jpg-to-pdf/">JPG 轉 PDF</a>。我們刻意不使用需要上傳的轉檔服務，也不內建授權條款較嚴格的 HEIC 解碼函式庫。</p>
   </article>
   <aside class="ad-slot ad-live" data-ad-slot="article-banner" aria-label="廣告"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8133376999866232" data-ad-slot="2128660140" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>
@@ -83,7 +103,7 @@
     <h2>相關教學</h2>
     <ul class="links"><li><a href="../blog/heic-to-pdf-on-windows/">HEIC 照片轉 PDF 打不開？iPhone、Mac、Windows 各自的做法</a></li></ul>
     <h2>同類工具：PDF 轉換與壓縮</h2>
-    <ul class="links"><li><a href="../compress-pdf/">壓縮 PDF</a>：把太大的 PDF 變小，方便上傳與寄送。</li><li><a href="../pdf-to-jpg/">PDF 轉 JPG</a>：把 PDF 每一頁轉成 JPG 或 PNG 圖片。</li><li><a href="../jpg-to-pdf/">圖片轉 PDF</a>：JPG、PNG、照片轉成 PDF，可多張合併。</li></ul>
+    <ul class="links"><li><a href="../compress-pdf/">壓縮 PDF</a>：把太大的 PDF 變小，方便上傳與寄送。</li><li><a href="../pdf-to-jpg/">PDF 轉 JPG</a>：把 PDF 每一頁轉成 JPG 或 PNG 圖片。</li><li><a href="../jpg-to-pdf/">圖片轉 PDF</a>：JPG、PNG、照片轉成 PDF，可多張合併。</li><li><a href="../photos-to-document/">照片整理成文件</a>：自己指定哪些照片同一頁，下載 PDF 或 Word，可加標題與圖說。</li></ul>
   </article>
 </main>
 <footer class="site"><div class="wrap cols">
@@ -92,7 +112,7 @@
     <p><strong>檔案不會上傳：</strong>本站所有 PDF 與圖片處理都在您的瀏覽器中完成，不會傳送到任何伺服器；本站以 Google AdSense 顯示固定橫幅廣告（無彈出視窗），廣告商可能使用 Cookie，詳見隱私權政策。</p>
     <p><a href="../blog/">教學文章</a> · <a href="../privacy/">隱私權政策</a> · <a href="../about/">關於我們</a> · <a href="../contact/">聯絡我們</a> · <a href="../terms/">使用條款</a> · <a href="../THIRD_PARTY_LICENSES.txt">第三方授權</a> · <a href="https://chromewebstore.google.com/detail/agdlaedacpgaljedandnfmlomahkfjjd" rel="noopener" target="_blank">Chrome 擴充功能</a> · <a href="https://github.com/cvc016/pdf-local-tool" rel="noopener">原始碼</a></p>
   </div>
-  <div><strong>PDF 整理</strong><ul><li><a href="../merge-pdf/">PDF 合併</a></li><li><a href="../split-pdf/">PDF 分割</a></li><li><a href="../delete-pdf-pages/">刪除 PDF 頁面</a></li><li><a href="../rotate-pdf/">PDF 旋轉</a></li><li><a href="../reorder-pdf-pages/">PDF 頁面排序</a></li><li><a href="../add-page-numbers-to-pdf/">PDF 加頁碼</a></li></ul></div><div><strong>PDF 轉換與壓縮</strong><ul><li><a href="../compress-pdf/">壓縮 PDF</a></li><li><a href="../pdf-to-jpg/">PDF 轉 JPG</a></li><li><a href="../jpg-to-pdf/">圖片轉 PDF</a></li><li><a href="../heic-to-pdf/">HEIC 轉 PDF</a></li></ul></div><div><strong>圖片工具</strong><ul><li><a href="../compress-image/">圖片壓縮</a></li><li><a href="../image-converter/">圖片格式轉換</a></li><li><a href="../resize-image/">圖片尺寸調整</a></li><li><a href="../watermark-image/">圖片加浮水印</a></li></ul></div><div><strong>文字與產生器</strong><ul><li><a href="../qr-code-generator/">QR Code 產生器</a></li><li><a href="../word-counter/">字數統計</a></li><li><a href="../password-generator/">隨機密碼產生器</a></li></ul></div>
+  <div><strong>PDF 整理</strong><ul><li><a href="../merge-pdf/">PDF 合併</a></li><li><a href="../split-pdf/">PDF 分割</a></li><li><a href="../delete-pdf-pages/">刪除 PDF 頁面</a></li><li><a href="../rotate-pdf/">PDF 旋轉</a></li><li><a href="../reorder-pdf-pages/">PDF 頁面排序</a></li><li><a href="../add-page-numbers-to-pdf/">PDF 加頁碼</a></li></ul></div><div><strong>PDF 轉換與壓縮</strong><ul><li><a href="../compress-pdf/">壓縮 PDF</a></li><li><a href="../pdf-to-jpg/">PDF 轉 JPG</a></li><li><a href="../jpg-to-pdf/">圖片轉 PDF</a></li><li><a href="../heic-to-pdf/">HEIC 轉 PDF</a></li><li><a href="../photos-to-document/">照片整理成文件</a></li></ul></div><div><strong>圖片工具</strong><ul><li><a href="../compress-image/">圖片壓縮</a></li><li><a href="../image-converter/">圖片格式轉換</a></li><li><a href="../resize-image/">圖片尺寸調整</a></li><li><a href="../watermark-image/">圖片加浮水印</a></li></ul></div><div><strong>文字與產生器</strong><ul><li><a href="../qr-code-generator/">QR Code 產生器</a></li><li><a href="../word-counter/">字數統計</a></li><li><a href="../password-generator/">隨機密碼產生器</a></li></ul></div>
 </div></footer>
 <script type="module" src="../assets/img2pdf.js"></script>
 </body>
