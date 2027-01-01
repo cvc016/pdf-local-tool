@@ -20,16 +20,14 @@ setupDrop($('#more'), $('#file2'), add, isImg);
 const heicNote = document.getElementById('heicNote');
 if (heicNote && !/^((?!chrome|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent)) heicNote.classList.remove('hidden');
 
-function defaultCaption(name) {
-  return $('#capDefault').value === 'filename' ? baseName(name) : '';
-}
 function byId() { return new Map(imgs.map((r) => [r.id, r])); }
 function usableGroups() { return flattenGroups(state.groups, byId()).map((g) => g.filter((r) => !r.bad && r.src)).filter((g) => g.length); }
 function usable() { return usableGroups().flat(); }
+function showFilename() { return !!$('#showFilename')?.checked; }
 
 async function add(fs) {
   for (const file of fs) {
-    const rec = { id: ++seq, file, url: URL.createObjectURL(file), caption: defaultCaption(file.name), capTouched: false };
+    const rec = { id: ++seq, file, url: URL.createObjectURL(file), caption: '', capTouched: false, rot: 0, weight: 2 };
     imgs.push(rec);
     try {
       const decoded = await decodePhoto(rec);
@@ -44,6 +42,7 @@ async function add(fs) {
 }
 
 bindPageCards(cards, state, {
+  getPhoto: (id) => imgs.find((x) => x.id === id),
   onChange: () => refresh(),
   onRemove: (id) => {
     const r = imgs.find((x) => x.id === id); if (!r) return;
@@ -62,6 +61,7 @@ function settings() {
     margin: +$('#margin').value,
     title: $('#docTitle').value.trim(),
     q: +$('#quality').value,
+    showFilename: showFilename(),
   };
 }
 
@@ -70,7 +70,7 @@ function refresh() {
   const n = usable().length, skip = imgs.filter((r) => r.bad).length;
   $('#summary').textContent = `${imgs.length} 張照片 · ${state.groups.length} 頁` + (skip ? `（${skip} 張無法讀取）` : '');
   goPdf.disabled = !n; goDocx.disabled = !n;
-  renderPageCards(cards, state, imgs, { captions: true, onChange: () => schedulePreview() });
+  renderPageCards(cards, state, imgs, { captions: true, showFilename: showFilename(), onChange: () => schedulePreview() });
   const bad = imgs.filter((r) => r.bad);
   if (bad.length) {
     const p = document.createElement('p');
@@ -85,13 +85,7 @@ $('#clear').addEventListener('click', () => {
   imgs.forEach((r) => { URL.revokeObjectURL(r.url); if (r.src && r.src.close) r.src.close(); });
   imgs = []; state.groups = []; state.dirty = false; cards.innerHTML = ''; preview.innerHTML = ''; refresh();
 });
-$('#capDefault').addEventListener('change', () => {
-  for (const rec of imgs) {
-    if (rec.capTouched) continue;
-    rec.caption = defaultCaption(rec.file.name);
-  }
-  refresh();
-});
+$('#showFilename')?.addEventListener('change', () => refresh());
 for (const btn of document.querySelectorAll('[data-fill]')) {
   btn.addEventListener('click', () => { autoFillGroups(state, imgs, +btn.dataset.fill); refresh(); });
 }

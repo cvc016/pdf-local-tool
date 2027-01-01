@@ -1,6 +1,6 @@
 import { $, setupDrop, readBytes, fmtSize, makeSortable, loadPdfLib, busy, downloadBlob, setStatus, toast, baseName } from './common.js';
 import * as C from './common.js';
-import { decodePhoto, layoutGroups, flattenGroups, renderPreview, prepareRasters, buildPdf } from './photolayout.js';
+import { decodePhoto, layoutGroups, flattenGroups, renderPreview, prepareRasters, buildPdf, rasterPhoto, paintThumb, displaySize, normRot } from './photolayout.js';
 import { createGroupState, autoFillGroups, syncGroups, renderPageCards, bindPageCards } from './pagegroups.js';
 
 C.preload(C.loadPdfLib);
@@ -26,6 +26,7 @@ function loadImg(url) {
 
 function byId() { return new Map(imgs.map((r) => [r.id, r])); }
 function usableGroups() { return flattenGroups(state.groups, byId()).map((g) => g.filter((r) => !r.bad && r.src)).filter((g) => g.length); }
+function showFilename() { return !!$('#showFilename')?.checked; }
 
 async function ensureDecoded(rec) {
   if (rec.bad || rec.src) return;
@@ -40,16 +41,30 @@ function listItem(rec) {
   const li = document.createElement('li'); li.dataset.id = rec.id;
   li.innerHTML = `<span class="handle" title="拖曳排序" aria-hidden="true">⠿</span><div class="thumb"></div>
     <div class="meta"><div class="name"></div><div class="sub">${fmtSize(rec.file.size)}</div></div>
-    <div class="ord"><button class="btn sm" data-act="up" aria-label="上移">▲</button><button class="btn sm" data-act="down" aria-label="下移">▼</button><button class="btn sm danger" data-act="rm" aria-label="移除">✕</button></div>`;
+    <div class="ord"><button class="btn sm iconbtn" data-act="rotL" aria-label="向左轉">↺</button><button class="btn sm iconbtn" data-act="rotR" aria-label="向右轉">↻</button><button class="btn sm" data-act="up" aria-label="上移">▲</button><button class="btn sm" data-act="down" aria-label="下移">▼</button><button class="btn sm danger" data-act="rm" aria-label="移除">✕</button></div>`;
   li.querySelector('.name').textContent = rec.file.name;
   return li;
 }
 
+async function paintListThumb(rec, li) {
+  const box = li.querySelector('.thumb');
+  box.innerHTML = '';
+  if (rec.src && normRot(rec)) {
+    const cv = document.createElement('canvas');
+    paintThumb(cv, rec, 56);
+    box.appendChild(cv);
+    const shown = displaySize(rec);
+    li.querySelector('.sub').textContent = `${fmtSize(rec.file.size)} · ${shown.w}×${shown.h}`;
+    return;
+  }
+  const im = await loadImg(rec.url);
+  box.appendChild(im);
+  li.querySelector('.sub').textContent = `${fmtSize(rec.file.size)} · ${im.naturalWidth}×${im.naturalHeight}`;
+}
+
 async function fillThumb(rec, li) {
   try {
-    const im = await loadImg(rec.url);
-    li.querySelector('.thumb').appendChild(im);
-    li.querySelector('.sub').textContent = `${fmtSize(rec.file.size)} · ${im.naturalWidth}×${im.naturalHeight}`;
+    await paintListThumb(rec, li);
   } catch {
     rec.bad = true;
     li.querySelector('.sub').textContent = isHeic(rec.file)
@@ -61,7 +76,7 @@ async function fillThumb(rec, li) {
 
 async function add(fs) {
   for (const file of fs) {
-    const rec = { id: ++seq, file, url: URL.createObjectURL(file) };
+    const rec = { id: ++seq, file, url: URL.createObjectURL(file), rot: 0, weight: 2, caption: '' };
     imgs.push(rec);
     if (!grouping()) {
       const li = listItem(rec);
@@ -75,12 +90,22 @@ async function add(fs) {
   refresh();
 }
 
-list.addEventListener('click', (e) => {
+list.addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const li = b.closest('li');
+  const rec = imgs.find((x) => x.id === +li.dataset.id);
+  if (b.dataset.act === 'rotL' || b.dataset.act === 'rotR') {
+    if (!rec || rec.bad) return;
+    await ensureDecoded(rec);
+    if (rec.bad) { li.querySelector('.sub').textContent = rec.badMsg; li.querySelector('.sub').style.color = 'var(--danger)'; refresh(); return; }
+    rec.rot = (normRot(rec) + (b.dataset.act === 'rotR' ? 90 : 270)) % 360;
+    await paintListThumb(rec, li);
+    refresh();
+    return;
+  }
   if (b.dataset.act === 'up' && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
   if (b.dataset.act === 'down' && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
-  if (b.dataset.act === 'rm') { const r = imgs.find((x) => x.id === +li.dataset.id); URL.revokeObjectURL(r.url); imgs = imgs.filter((x) => x !== r); li.remove(); }
+  if (b.dataset.act === 'rm') { URL.revokeObjectURL(rec.url); if (rec.src && rec.src.close) rec.src.close(); imgs = imgs.filter((x) => x !== rec); li.remove(); }
   sync(); refresh();
 });
 makeSortable(list, { item: 'li', handle: '.handle', axis: 'y', onChange: sync });
@@ -88,6 +113,7 @@ function sync() { const ids = Array.from(list.children).map((l) => +l.dataset.id
 
 if (cards) {
   bindPageCards(cards, state, {
+    getPhoto: (id) => imgs.find((x) => x.id === id),
     onChange: () => refresh(),
     onRemove: (id) => {
       const r = imgs.find((x) => x.id === id); if (!r) return;
@@ -128,7 +154,7 @@ async function rebuildList() {
 function groupSettings() {
   let size = $('#size').value;
   if (size === 'fit') size = 'a4';
-  return { size, orient: $('#orient').value, margin: +$('#margin').value, title: '', q: 0.86 };
+  return { size, orient: $('#orient').value, margin: +$('#margin').value, title: '', q: 0.86, showFilename: showFilename() };
 }
 
 function refresh() {
@@ -142,7 +168,7 @@ function refresh() {
     const n = usableGroups().flat().length, skip = imgs.filter((r) => r.bad).length;
     $('#summary').textContent = `${imgs.length} 張圖片 · ${state.groups.length} 頁` + (skip ? `（${skip} 張無法讀取）` : '');
     go.disabled = !n;
-    if (cards) renderPageCards(cards, state, imgs, { captions: false, onChange: () => schedulePreview() });
+    if (cards) renderPageCards(cards, state, imgs, { captions: true, showFilename: showFilename(), onChange: () => schedulePreview() });
     schedulePreview();
   } else {
     $('#summary').textContent = `${imgs.length} 張圖片`;
@@ -181,6 +207,7 @@ for (const id of ['size', 'orient', 'margin']) {
   el.addEventListener('input', () => { if (grouping()) { refresh(); } });
   el.addEventListener('change', () => { if (grouping()) { refresh(); } });
 }
+$('#showFilename')?.addEventListener('change', () => { if (grouping()) refresh(); });
 
 function schedulePreview() {
   if (!grouping() || !preview) return;
@@ -236,6 +263,12 @@ async function viaCanvas(rec, png) {
 }
 
 async function embed(out, rec) {
+  if (normRot(rec)) {
+    await ensureDecoded(rec);
+    if (rec.bad || !rec.src) throw new Error(rec.badMsg || '無法讀取此圖片');
+    const rast = await rasterPhoto(rec, 2200, 0.92);
+    return await out.embedJpg(rast.bytes);
+  }
   const b = await readBytes(rec.file);
   const isJpg = b[0] === 0xff && b[1] === 0xd8;
   const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;

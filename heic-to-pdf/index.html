@@ -45,7 +45,7 @@
   <div class="toolbar"><strong id="summary" class="grow"></strong><button id="clear" class="btn sm">全部清除</button></div>
   <ul id="list" class="flist"></ul>
   <div id="groupPanel" class="grouppanel hidden">
-    <p class="hint">照片依頁面分組。可先用快速排版，再把指定照片併到同一頁，或從某一張開始新的一頁。各頁張數可以不同。</p>
+    <p class="hint">照片依頁面分組。可先用快速排版，再把指定照片併到同一頁，或從某一張開始新的一頁。各頁張數可以不同。每張可轉向，並用小／中／大調整同一頁的占比。</p>
     <div class="fillbar" role="group" aria-label="快速排版">
     <span class="filllab">快速排版</span>
     <button type="button" class="btn sm" data-fill="1">每頁 1 張</button>
@@ -53,6 +53,8 @@
     <button type="button" class="btn sm" data-fill="4">每頁 4 張</button>
     <button type="button" class="btn sm" data-fill="6">每頁 6 張</button>
   </div>
+    <div><label><input id="showFilename" type="checkbox"> 顯示檔名／圖說</label></div>
+    <p class="hint">預設不印檔名。勾選後，沒寫圖說的照片會印出檔名；自己填的圖說一律會印出。</p>
     <div id="pageCards" class="pagecards"></div>
     <div class="docprev-wrap">
     <h2>頁面預覽</h2>

@@ -86,23 +86,71 @@ export function fitBox(iw, ih, bw, bh) {
   return { dw, dh, ox: (bw - dw) / 2, oy: (bh - dh) / 2 };
 }
 
-export function paintPhoto(ctx, rec, x, y, w, h) {
+export function normRot(rec) {
+  return ((((rec && rec.rot) || 0) % 360) + 360) % 360;
+}
+
+export function displaySize(rec) {
+  const rot = normRot(rec);
+  return (rot === 90 || rot === 270) ? { w: rec.h, h: rec.w } : { w: rec.w, h: rec.h };
+}
+
+export function photoWeight(rec) {
+  const n = +(rec && rec.weight) || 2;
+  return n === 1 || n === 3 ? n : 2;
+}
+
+export function printedCaption(rec, opt) {
+  const typed = String((rec && rec.caption) || '').trim();
+  if (typed) return typed;
+  if (opt && opt.showFilename && rec && rec.file) return String(rec.file.name || '').replace(/\.[^.]+$/, '');
+  return '';
+}
+
+function drawUpright(ctx, rec, x, y, w, h) {
   const src = rec.src;
   const orient = rec.orient || 1;
   if (orient === 1 || rec.orientApplied) {
-    const fit = fitBox(rec.w, rec.h, w, h);
-    ctx.drawImage(src, x + fit.ox, y + fit.oy, fit.dw, fit.dh);
+    ctx.drawImage(src, x, y, w, h);
     return;
   }
-  const rawW = rec.rawW, rawH = rec.rawH;
-  const fit = fitBox(rec.w, rec.h, w, h);
   ctx.save();
-  ctx.translate(x + fit.ox, y + fit.oy);
-  applyOrientation(ctx, orient, fit.dw, fit.dh);
-  const dw = orient >= 5 ? fit.dh : fit.dw;
-  const dh = orient >= 5 ? fit.dw : fit.dh;
-  ctx.drawImage(src, 0, 0, rawW, rawH, 0, 0, dw, dh);
+  ctx.translate(x, y);
+  applyOrientation(ctx, orient, w, h);
+  const dw = orient >= 5 ? h : w;
+  const dh = orient >= 5 ? w : h;
+  ctx.drawImage(src, 0, 0, rec.rawW, rec.rawH, 0, 0, dw, dh);
   ctx.restore();
+}
+
+export function paintPhoto(ctx, rec, x, y, w, h) {
+  const shown = displaySize(rec);
+  const fit = fitBox(shown.w, shown.h, w, h);
+  const rot = normRot(rec);
+  ctx.save();
+  ctx.translate(x + fit.ox + fit.dw / 2, y + fit.oy + fit.dh / 2);
+  ctx.rotate(rot * Math.PI / 180);
+  const dw = (rot === 90 || rot === 270) ? fit.dh : fit.dw;
+  const dh = (rot === 90 || rot === 270) ? fit.dw : fit.dh;
+  drawUpright(ctx, rec, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+}
+
+export function paintThumb(canvas, rec, box = 64) {
+  const shown = displaySize(rec);
+  const scale = Math.min(box / Math.max(shown.w, 1), box / Math.max(shown.h, 1), 1);
+  const cssW = Math.max(1, Math.round(shown.w * scale));
+  const cssH = Math.max(1, Math.round(shown.h * scale));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#eef1f7';
+  ctx.fillRect(0, 0, cssW, cssH);
+  if (rec.src) paintPhoto(ctx, rec, 0, 0, cssW, cssH);
 }
 
 export function gridOf(n, landscape) {
@@ -121,33 +169,59 @@ export function pageSize(opt, photos) {
   let [pw, ph] = SIZES[opt.size] || SIZES.a4;
   let landscape = opt.orient === 'landscape';
   if (opt.orient === 'auto') {
-    const land = photos.filter((p) => p.w > p.h).length;
+    const land = photos.filter((p) => { const s = displaySize(p); return s.w > s.h; }).length;
     landscape = land > photos.length / 2;
   }
   if (landscape) [pw, ph] = [ph, pw];
   return { pw, ph, landscape };
 }
 
+function sliceLayout(photos, box, gap) {
+  if (!photos.length) return [];
+  if (photos.length === 1) return [{ rec: photos[0], x: box.x, y: box.y, w: box.w, h: box.h }];
+  const total = photos.reduce((s, p) => s + photoWeight(p), 0);
+  let acc = 0, best = 1, bestDiff = Infinity;
+  for (let i = 1; i < photos.length; i++) {
+    acc += photoWeight(photos[i - 1]);
+    const diff = Math.abs(acc - (total - acc));
+    if (diff < bestDiff) { bestDiff = diff; best = i; }
+  }
+  const left = photos.slice(0, best), right = photos.slice(best);
+  const lw = left.reduce((s, p) => s + photoWeight(p), 0);
+  const ratio = lw / total;
+  const minSide = 20;
+  if (box.w >= box.h) {
+    const split = Math.max(minSide, Math.min(box.w - minSide, box.w * ratio));
+    const leftW = Math.max(8, split - gap / 2);
+    return [
+      ...sliceLayout(left, { x: box.x, y: box.y, w: leftW, h: box.h }, gap),
+      ...sliceLayout(right, { x: box.x + leftW + gap, y: box.y, w: Math.max(8, box.w - leftW - gap), h: box.h }, gap),
+    ];
+  }
+  const split = Math.max(minSide, Math.min(box.h - minSide, box.h * ratio));
+  const topH = Math.max(8, split - gap / 2);
+  return [
+    ...sliceLayout(left, { x: box.x, y: box.y, w: box.w, h: topH }, gap),
+    ...sliceLayout(right, { x: box.x, y: box.y + topH + gap, w: box.w, h: Math.max(8, box.h - topH - gap) }, gap),
+  ];
+}
+
 export function layoutOnePage(photos, opt, first) {
   const { pw, ph, landscape } = pageSize(opt, photos);
-  const { cols, rows } = gridOf(photos.length, landscape);
   const gap = 8;
   const titleH = first && opt.title ? 28 : 0;
   const capH = 16;
   const top = opt.margin + titleH;
-  const innerW = pw - opt.margin * 2;
-  const innerH = ph - top - opt.margin;
-  const cellW = (innerW - gap * (cols - 1)) / cols;
-  const cellH = (innerH - gap * (rows - 1)) / rows;
-  const cells = photos.map((rec, k) => {
-    const c = k % cols, r = Math.floor(k / cols);
-    const x = opt.margin + c * (cellW + gap);
-    const yTop = top + r * (cellH + gap);
-    const hasCap = !!(rec.caption && String(rec.caption).trim());
-    const imgH = Math.max(12, cellH - (hasCap ? capH : 0));
-    return { rec, x, yTop, cellW, cellH, imgH, hasCap, capH };
+  const raw = sliceLayout(photos, {
+    x: opt.margin, y: top, w: pw - opt.margin * 2, h: ph - top - opt.margin,
+  }, gap);
+  const cells = raw.map((cell) => {
+    const cap = printedCaption(cell.rec, opt);
+    const hasCap = !!cap;
+    const imgH = Math.max(12, cell.h - (hasCap ? capH : 0));
+    return { rec: cell.rec, x: cell.x, yTop: cell.y, cellW: cell.w, cellH: cell.h, imgH, hasCap, capH, cap };
   });
-  return { first, titleH, cells, cols, rows, pw, ph, landscape };
+  return { first, titleH, cells, cols: 1, rows: cells.length, pw, ph, landscape };
 }
 
 export function layoutGroups(groups, opt) {
@@ -162,7 +236,8 @@ export function autoFill(ids, n) {
 }
 
 export async function rasterPhoto(rec, maxSide, quality) {
-  let w = rec.w, h = rec.h;
+  const shown = displaySize(rec);
+  let w = shown.w, h = shown.h;
   const scale = Math.min(1, maxSide / Math.max(w, h, 1));
   w = Math.max(1, Math.round(w * scale));
   h = Math.max(1, Math.round(h * scale));
@@ -213,7 +288,7 @@ export function drawPreviewPage(cv, page, opt) {
     paintPhoto(ctx, cell.rec, cell.x, cell.yTop, cell.cellW, cell.imgH);
     if (cell.hasCap) {
       ctx.fillStyle = '#384152'; ctx.font = `11px ${FONT}`; ctx.textBaseline = 'top';
-      ctx.fillText(String(cell.rec.caption).trim(), cell.x, cell.yTop + cell.imgH + 3, cell.cellW);
+      ctx.fillText(cell.cap || printedCaption(cell.rec, opt), cell.x, cell.yTop + cell.imgH + 3, cell.cellW);
     }
   }
 }
@@ -249,10 +324,14 @@ function xmlEsc(s) {
 function emu(pt) { return Math.round(pt * 12700); }
 function twip(pt) { return Math.round(pt * 20); }
 
-function drawingXml(relId, cx, cy, docId) {
-  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">
+function drawingXml(relId, cx, cy, docId, xEmu, yEmu) {
+  return `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251658240 + docId}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">
+<wp:simplePos x="0" y="0"/>
+<wp:positionH relativeFrom="page"><wp:posOffset>${xEmu}</wp:posOffset></wp:positionH>
+<wp:positionV relativeFrom="page"><wp:posOffset>${yEmu}</wp:posOffset></wp:positionV>
 <wp:extent cx="${cx}" cy="${cy}"/>
 <wp:effectExtent l="0" t="0" r="0" b="0"/>
+<wp:wrapNone/>
 <wp:docPr id="${docId}" name="照片 ${docId}"/>
 <wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>
 <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
@@ -260,7 +339,11 @@ function drawingXml(relId, cx, cy, docId) {
 <pic:nvPicPr><pic:cNvPr id="${docId}" name="image${docId}.jpg"/><pic:cNvPicPr/></pic:nvPicPr>
 <pic:blipFill><a:blip r:embed="${relId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
 <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
-</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+</pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+}
+
+function framePara(text, x, y, w, h, { bold = false, size = 18, color = '384152' } = {}) {
+  return `<w:p><w:pPr><w:framePr w:w="${twip(w)}" w:h="${twip(h)}" w:x="${twip(x)}" w:y="${twip(y)}" w:hAnchor="page" w:vAnchor="page" w:wrap="notBeside"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr>${bold ? '<w:b/>' : ''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/><w:color w:val="${color}"/></w:rPr><w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r></w:p>`;
 }
 
 export async function prepareRasters(photos, opt, pages, onProgress) {
@@ -290,7 +373,7 @@ export async function buildPdf(pages, rasters, opt) {
       const x = cell.x + fit.ox;
       const y = pg.ph - cell.yTop - cell.imgH + fit.oy;
       page.drawImage(jpg, { x, y, width: fit.dw, height: fit.dh });
-      const cap = (cell.rec.caption || '').trim();
+      const cap = cell.cap || printedCaption(cell.rec, opt);
       if (cap) {
         const lab = await textPng(cap, 10, '#384152', cell.cellW);
         const cimg = await out.embedPng(lab.png);
@@ -316,37 +399,22 @@ export async function buildDocx(pages, rasters, opt) {
   };
   pages.forEach((pg, pi) => {
     if (pg.first && opt.title) {
-      body += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="200"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr><w:t xml:space="preserve">${xmlEsc(opt.title)}</w:t></w:r></w:p>`;
+      body += framePara(opt.title, opt.margin, opt.margin, pg.pw - opt.margin * 2, 24, { bold: true, size: 32, color: '1d2433' });
     }
-    const cols = pg.cols;
-    const pgW = twip(pg.pw), mar = twip(opt.margin);
-    const colW = Math.round((pgW - mar * 2) / cols);
-    body += `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/><w:jc w:val="center"/>
-<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>
-</w:tblPr><w:tblGrid>${Array.from({ length: cols }, () => `<w:gridCol w:w="${colW}"/>`).join('')}</w:tblGrid>`;
-    for (let r = 0; r < pg.rows; r++) {
-      body += '<w:tr>';
-      for (let c = 0; c < cols; c++) {
-        const cell = pg.cells[r * cols + c];
-        body += `<w:tc><w:tcPr><w:tcW w:w="${colW}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>`;
-        if (cell) {
-          const rast = rasters.get(cell.rec.id);
-          const relId = `rIdImg${cell.rec.id}`;
-          if (!media[`word/media/image${cell.rec.id}.jpg`]) {
-            media[`word/media/image${cell.rec.id}.jpg`] = rast.bytes;
-            rels.push(`<Relationship Id="${relId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${cell.rec.id}.jpg"/>`);
-          }
-          const fit = fitBox(rast.w, rast.h, cell.cellW - 6, cell.imgH - 4);
-          body += `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${drawingXml(relId, emu(fit.dw), emu(fit.dh), docId++)}</w:p>`;
-          const cap = (cell.rec.caption || '').trim();
-          if (cap) body += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="60" w:after="80"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/><w:szCs w:val="18"/><w:color w:val="384152"/></w:rPr><w:t xml:space="preserve">${xmlEsc(cap)}</w:t></w:r></w:p>`;
-          else body += '<w:p/>';
-        } else body += '<w:p/>';
-        body += '</w:tc>';
+    let drawings = '';
+    for (const cell of pg.cells) {
+      const rast = rasters.get(cell.rec.id);
+      const relId = `rIdImg${cell.rec.id}`;
+      if (!media[`word/media/image${cell.rec.id}.jpg`]) {
+        media[`word/media/image${cell.rec.id}.jpg`] = rast.bytes;
+        rels.push(`<Relationship Id="${relId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${cell.rec.id}.jpg"/>`);
       }
-      body += '</w:tr>';
+      const fit = fitBox(rast.w, rast.h, cell.cellW, cell.imgH);
+      drawings += drawingXml(relId, emu(fit.dw), emu(fit.dh), docId++, emu(cell.x + fit.ox), emu(cell.yTop + fit.oy));
+      const cap = cell.cap || printedCaption(cell.rec, opt);
+      if (cap) body += framePara(cap, cell.x, cell.yTop + cell.imgH + 1, cell.cellW, cell.capH);
     }
-    body += '</w:tbl>';
+    body += `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${drawings}</w:p>`;
     if (pi < pages.length - 1) body += `<w:p><w:pPr>${sect(pg)}</w:pPr></w:p>`;
   });
   const last = pages[pages.length - 1];
