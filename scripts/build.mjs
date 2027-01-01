@@ -80,8 +80,10 @@ ${drop(heic ? 'image/heic,image/heif,.heic,.heif,image/*' : 'image/*,.heic,.heif
   <div class="toolbar"><strong id="summary" class="grow"></strong><button id="clear" class="btn sm">全部清除</button></div>
   <ul id="list" class="flist"></ul>
   <div id="groupPanel" class="grouppanel hidden">
-    <p class="hint">照片依頁面分組。可先用快速排版，再把指定照片併到同一頁，或從某一張開始新的一頁。各頁張數可以不同。</p>
+    <p class="hint">照片依頁面分組。可先用快速排版，再把指定照片併到同一頁，或從某一張開始新的一頁。各頁張數可以不同。每張可轉向，並用小／中／大調整同一頁的占比。</p>
     ${fillBar}
+    <div><label><input id="showFilename" type="checkbox"> 顯示檔名／圖說</label></div>
+    <p class="hint">預設不印檔名。勾選後，沒寫圖說的照片會印出檔名；自己填的圖說一律會印出。</p>
     <div id="pageCards" class="pagecards"></div>
     ${pagePreview}
   </div>
@@ -155,14 +157,15 @@ const TOOLS = {
 ${drop('image/*,.heic,.heif', true, '選擇或拖放照片', '支援 JPG、PNG、WebP；可一次選擇多張')}
 <div id="work" class="hidden">
   <div class="toolbar"><strong id="summary" class="grow"></strong><button id="clear" class="btn sm">全部清除</button></div>
-  <p class="hint">照片依頁面分組。預設每頁 4 張；可改快速排版，或把指定照片併頁、拆頁。各頁張數可以不同。</p>
+  <p class="hint">照片依頁面分組。預設每頁 4 張；可改快速排版，或把指定照片併頁、拆頁。各頁張數可以不同。每張可轉向，並用小／中／大調整同一頁的占比。</p>
   ${fillBar}
   <div id="pageCards" class="pagecards"></div>
   <div style="margin-top:10px">${drop('image/*,.heic,.heif', true, '加入更多照片', '', 'more', 'file2', true)}</div>
   <div class="opts" style="margin-top:14px">
     <fieldset><legend>文件內容</legend>
       <label style="display:block;margin:4px 0">文件標題（選填，印在第一頁） <input id="docTitle" type="text" maxlength="80" placeholder="例如：12 月報帳收據"></label>
-      <label>圖說預設 <select id="capDefault"><option value="filename" selected>使用檔名</option><option value="blank">空白</option></select></label>
+      <div><label><input id="showFilename" type="checkbox"> 顯示檔名／圖說</label></div>
+      <p class="hint">預設不印檔名。勾選後，沒寫圖說的照片會印出檔名；自己填的圖說一律會印出。</p>
     </fieldset>
     <fieldset><legend>版面設定</legend>
       <label>紙張 <select id="size"><option value="a4">A4</option><option value="letter">Letter</option></select></label>

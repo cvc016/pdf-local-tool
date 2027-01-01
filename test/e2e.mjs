@@ -210,6 +210,17 @@ try {
   const sz = d.getPages().map((p) => `${Math.round(p.getWidth())}x${Math.round(p.getHeight())}`);
   ok(sz.join() === '842x595,595x842', `image→pdf: A4 auto orientation (${sz})`);
 
+  // rotate a portrait photo 90° → auto page becomes landscape
+  await open('jpg-to-pdf/');
+  await (await page.$('#file')).uploadFile(jpg);
+  await page.waitForFunction(() => document.querySelectorAll('#list li .thumb img').length === 1 && !document.querySelector('#go').disabled);
+  await page.click('#list li:nth-child(1) [data-act=rotR]');
+  await page.waitForFunction(() => document.querySelector('#list li .thumb canvas'));
+  r = await download(() => page.click('#go'));
+  d = await PDFDocument.load(r.bytes);
+  const rotSz = d.getPages().map((p) => `${Math.round(p.getWidth())}x${Math.round(p.getHeight())}`);
+  ok(d.getPageCount() === 1 && rotSz.join() === '842x595', `image→pdf: rotate 90° flips auto page (${rotSz})`);
+
   // ---- JPG → PDF grouping: choose which photos share a page
   await open('jpg-to-pdf/');
   await (await page.$('#file')).uploadFile(png, jpg);
@@ -241,7 +252,8 @@ try {
   await open('photos-to-document/');
   ok((await page.title()).includes('照片整理成 PDF'), 'photodoc: title');
   await (await page.$('#file')).uploadFile(shotA, shotB, shotC, shotD, shotE);
-  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagephotos li .thumb img').length === 5 && !document.querySelector('#goPdf').disabled);
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagephotos li .thumb canvas').length === 5 && !document.querySelector('#goPdf').disabled);
+  ok(!(await page.$eval('#showFilename', (e) => e.checked)), 'photodoc: filename toggle starts off');
   await page.waitForFunction(() => document.querySelectorAll('#preview canvas').length === 2);
   ok(await page.$eval('#previewMeta', (e) => /預覽 2 頁/.test(e.textContent) && /每頁張數：4、1/.test(e.textContent)), 'photodoc: live preview 2 pages at 4-up');
   await page.$eval('#docTitle', (e) => { e.value = '十二月報帳收據'; e.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -269,6 +281,74 @@ try {
   const ctypes = Buffer.from(dz['[Content_Types].xml'] || []).toString('utf8');
   ok(dn.includes('[Content_Types].xml') && dn.includes('word/document.xml') && dn.includes('_rels/.rels') && dn.some((n) => n.startsWith('word/media/')), `photodoc: docx parts ${dn.filter((n) => !n.startsWith('word/media/')).join(',')}`);
   ok(/wordprocessingml.document.main/.test(ctypes) && /十二月報帳收據/.test(docXml) && /計程車資 2026\/12\/03/.test(docXml) && /<w:drawing>/.test(docXml) && /a:blip/.test(docXml), 'photodoc: docx has title, editable caption, embedded drawings');
+  ok(!/shot-a|shot-b|shot-c|shot-d|shot-e/.test(docXml), 'photodoc: default docx does not print filenames');
+
+  // hidden filenames in PDF: captions are raster images, so compare XObject counts
+  const xoHidden = xo2.reduce((s, n) => s + n, 0);
+  await page.click('#showFilename');
+  await page.waitForFunction(() => document.querySelector('#showFilename').checked);
+  r = await download(() => page.click('#goPdf'));
+  d = await PDFDocument.load(r.bytes);
+  const xoShown = d.getPages().map((p) => { const x = p.node.Resources()?.lookup(PDFName.of('XObject')); return x ? x.keys().length : 0; }).reduce((s, n) => s + n, 0);
+  ok(xoShown > xoHidden, `photodoc: showing filenames adds caption images (${xoHidden} → ${xoShown})`);
+  r = await download(() => page.click('#goDocx'));
+  const shownXml = Buffer.from(unzipSync(new Uint8Array(r.bytes))['word/document.xml'] || []).toString('utf8');
+  ok(/shot-b/.test(shownXml) && /計程車資 2026\/12\/03/.test(shownXml) && !/shot-a/.test(shownXml), 'photodoc: toggle prints empty-caption filenames, keeps typed caption');
+  await page.click('#showFilename');
+
+  // rotate one photo: thumbnail aspect swaps, PDF still builds
+  const thumbBefore = await page.$eval('#pageCards .pagephotos li:nth-child(1) .thumb canvas', (c) => ({ w: c.width, h: c.height }));
+  await page.click('#pageCards .pagecard[data-page="0"] .pagephotos li:nth-child(1) [data-ph="rotR"]');
+  await page.waitForFunction((prev) => {
+    const c = document.querySelector('#pageCards .pagephotos li:nth-child(1) .thumb canvas');
+    return c && (c.width > c.height) !== (prev.w > prev.h);
+  }, {}, thumbBefore);
+  ok(true, 'photodoc: rotate updates thumbnail orientation');
+  r = await download(() => page.click('#goPdf'));
+  d = await PDFDocument.load(r.bytes);
+  ok(d.getPageCount() === 3, `photodoc: PDF after rotate still 3 pages (${d.getPageCount()})`);
+  r = await download(() => page.click('#goDocx'));
+  const rotDoc = unzipSync(new Uint8Array(r.bytes));
+  ok(Object.keys(rotDoc).some((n) => n.startsWith('word/media/')), 'photodoc: docx after rotate still embeds photos');
+
+  // size weights: first photo large, second small on the same page
+  await page.click('#pageCards .pagecard[data-page="0"] .pagephotos li:nth-child(1) [data-ph="weight"][data-weight="3"]');
+  await page.click('#pageCards .pagecard[data-page="0"] .pagephotos li:nth-child(2) [data-ph="weight"][data-weight="1"]');
+  await page.waitForFunction(() => document.querySelector('#pageCards .pagephotos li:nth-child(1) [data-weight="3"]').classList.contains('on'));
+  r = await download(() => page.click('#goDocx'));
+  const wtXml = Buffer.from(unzipSync(new Uint8Array(r.bytes))['word/document.xml'] || []).toString('utf8');
+  const extents = [...wtXml.matchAll(/<wp:extent cx="(\d+)" cy="(\d+)"/g)].map((m) => (+m[1]) * (+m[2]));
+  ok(extents.length >= 2 && extents[0] > extents[1] * 1.15, `photodoc: large photo takes more area than small (${extents.slice(0, 2).join(' vs ')})`);
+  r = await download(() => page.click('#goPdf'));
+  d = await PDFDocument.load(r.bytes);
+  ok(d.getPageCount() === 3, `photodoc: PDF after size weights still 3 pages (${d.getPageCount()})`);
+
+  // jpg-to-pdf grouping: rotate, weights, hidden filenames
+  await open('jpg-to-pdf/');
+  await (await page.$('#file')).uploadFile(shotA, shotB);
+  await page.waitForFunction(() => document.querySelectorAll('#list li').length === 2 && !document.querySelector('#go').disabled);
+  await page.click('#groupPages');
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 2 && document.querySelectorAll('#preview canvas').length === 2);
+  await page.click('#pageCards .pagecard[data-page="1"] [data-page-act="mergePrev"]');
+  await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 1);
+  ok(!(await page.$eval('#showFilename', (e) => e.checked)), 'jpg-to-pdf: filename toggle starts off');
+  r = await download(() => page.click('#go'));
+  d = await PDFDocument.load(r.bytes);
+  const jpgHidden = d.getPages().map((p) => { const x = p.node.Resources()?.lookup(PDFName.of('XObject')); return x ? x.keys().length : 0; })[0];
+  ok(jpgHidden === 2, `jpg-to-pdf: grouped PDF hides filenames (${jpgHidden} images)`);
+  await page.click('#showFilename');
+  r = await download(() => page.click('#go'));
+  d = await PDFDocument.load(r.bytes);
+  const jpgShown = d.getPages().map((p) => { const x = p.node.Resources()?.lookup(PDFName.of('XObject')); return x ? x.keys().length : 0; })[0];
+  ok(jpgShown > jpgHidden, `jpg-to-pdf: showing filenames adds caption images (${jpgHidden} → ${jpgShown})`);
+  await page.click('#showFilename');
+  await page.click('#pageCards .pagephotos li:nth-child(1) [data-ph="rotR"]');
+  await page.click('#pageCards .pagephotos li:nth-child(1) [data-ph="weight"][data-weight="3"]');
+  await page.click('#pageCards .pagephotos li:nth-child(2) [data-ph="weight"][data-weight="1"]');
+  r = await download(() => page.click('#go'));
+  d = await PDFDocument.load(r.bytes);
+  ok(d.getPageCount() === 1, `jpg-to-pdf: grouped PDF after rotate/weight (${d.getPageCount()} page)`);
+
   await open('jpg-to-pdf/');
   ok(await page.evaluate(() => document.body.innerText.includes('照片整理成 PDF') && !!document.querySelector('a[href="../photos-to-document/"]')), 'jpg-to-pdf FAQ links to photos-to-document');
   const sm2 = await page.evaluate(async (u) => (await fetch(u)).text(), BASE + 'sitemap.xml');
@@ -517,14 +597,21 @@ try {
       const cap = li.querySelector('.cap').getBoundingClientRect();
       const acts = li.querySelector('.phacts').getBoundingClientRect();
       const overlap = !(cap.bottom <= acts.top + 1 || acts.bottom <= cap.top + 1 || cap.right <= acts.left + 1 || acts.right <= cap.left + 1);
-      return { overlap, capW: cap.width, liW: li.getBoundingClientRect().width };
+      const btns = [...li.querySelectorAll('.phacts > button, .phacts .sizepick')].map((b) => b.getBoundingClientRect());
+      let btnClash = false;
+      for (let i = 0; i < btns.length; i++) for (let j = i + 1; j < btns.length; j++) {
+        const a = btns[i], b = btns[j];
+        if (!(a.bottom <= b.top + 1 || b.bottom <= a.top + 1 || a.right <= b.left + 1 || b.right <= a.left + 1)) btnClash = true;
+      }
+      const menuHidden = li.querySelector('.phmenu')?.hidden !== false;
+      return { overlap, btnClash, menuHidden, capW: cap.width, liW: li.getBoundingClientRect().width, actH: acts.height };
     });
     const btns = [...document.querySelectorAll('#goPdf, #goDocx')].map((b) => b.getBoundingClientRect());
     const btnOverlap = btns.length === 2 && !(btns[0].bottom <= btns[1].top + 1 || btns[1].bottom <= btns[0].top + 1 || btns[0].right <= btns[1].left + 1 || btns[1].right <= btns[0].left + 1);
     return { overflow, items, btnOverlap, preview: document.querySelectorAll('#preview canvas').length, cards: document.querySelectorAll('#pageCards .pagecard').length };
   });
   ok(mobileBox.overflow, 'photodoc mobile 390: no horizontal overflow');
-  ok(mobileBox.items.every((x) => !x.overlap && x.capW > 120), `photodoc mobile 390: caption/buttons do not overlap (${JSON.stringify(mobileBox.items)})`);
+  ok(mobileBox.items.every((x) => !x.overlap && !x.btnClash && x.menuHidden && x.capW > 120), `photodoc mobile 390: caption/buttons do not overlap (${JSON.stringify(mobileBox.items)})`);
   ok(!mobileBox.btnOverlap, 'photodoc mobile 390: PDF/Word buttons do not overlap');
   ok(mobileBox.preview >= 1, 'photodoc mobile 390: preview visible');
   ok(mobileBox.cards >= 1, 'photodoc mobile 390: page cards visible');
@@ -532,6 +619,7 @@ try {
   await open('jpg-to-pdf/');
   await (await page.$('#file')).uploadFile(shotA, shotB, shotC);
   await page.waitForFunction(() => document.querySelectorAll('#list li').length === 3 && !document.querySelector('#go').disabled);
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'jpg-to-pdf mobile 390: list with rotate buttons no overflow');
   await page.click('#groupPages');
   await page.waitForFunction(() => document.querySelectorAll('#pageCards .pagecard').length === 3 && document.querySelectorAll('#preview canvas').length === 3);
   await page.click('#pageCards .pagecard[data-page="1"] [data-page-act="mergePrev"]');

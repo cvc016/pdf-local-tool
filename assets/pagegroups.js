@@ -1,4 +1,6 @@
 // 頁面卡片編輯器：指定哪些照片放在同一頁。手機以按鈕操作，不必精準拖曳。
+import { paintThumb, photoWeight, normRot } from './photolayout.js';
+
 export function createGroupState() {
   return { groups: [], fillN: 4, dirty: false };
 }
@@ -80,7 +82,7 @@ export function mergeWithNext(state, pageIndex) {
   mergeWithPrev(state, pageIndex + 1);
 }
 
-export function renderPageCards(root, state, photos, { captions = true, onChange }) {
+export function renderPageCards(root, state, photos, { captions = true, showFilename = false, onChange } = {}) {
   const byId = new Map(photos.map((p) => [p.id, p]));
   root.innerHTML = '';
   state.groups.forEach((ids, pi) => {
@@ -99,23 +101,40 @@ export function renderPageCards(root, state, photos, { captions = true, onChange
     const ul = card.querySelector('.pagephotos');
     ids.forEach((id, ii) => {
       const rec = byId.get(id); if (!rec) return;
+      if (rec.weight == null) rec.weight = 2;
+      if (rec.rot == null) rec.rot = 0;
       const li = document.createElement('li');
       li.dataset.id = String(id);
       const lastPage = pi === state.groups.length - 1;
+      const w = photoWeight(rec);
       li.innerHTML = `<div class="thumb"></div>
         <div class="meta"><div class="name"></div>
-          ${captions ? '<label class="caplab">圖說 <input class="cap" type="text" maxlength="80" autocomplete="off"></label>' : ''}
+          ${captions ? `<label class="caplab">圖說 <input class="cap" type="text" maxlength="80" autocomplete="off" placeholder="${showFilename ? '未填則用檔名' : '選填'}"></label>` : ''}
         </div>
         <div class="phacts">
-          <button type="button" class="btn sm" data-ph="left" aria-label="在本頁往前" ${ii === 0 ? 'disabled' : ''}>←</button>
-          <button type="button" class="btn sm" data-ph="right" aria-label="在本頁往後" ${ii === ids.length - 1 ? 'disabled' : ''}>→</button>
-          <button type="button" class="btn sm" data-ph="prev" ${pi === 0 ? 'disabled' : ''}>上一頁</button>
-          <button type="button" class="btn sm" data-ph="next" ${lastPage && ids.length === 1 ? 'disabled' : ''}>下一頁</button>
-          <button type="button" class="btn sm" data-ph="split" ${ii === 0 ? 'disabled' : ''}>從這張起新頁</button>
-          <button type="button" class="btn sm danger" data-ph="rm" aria-label="移除">✕</button>
+          <button type="button" class="btn sm iconbtn" data-ph="rotL" aria-label="向左轉">↺</button>
+          <button type="button" class="btn sm iconbtn" data-ph="rotR" aria-label="向右轉">↻</button>
+          <span class="sizepick" role="group" aria-label="這張在本頁的大小">
+            <button type="button" class="btn sm${w === 1 ? ' on' : ''}" data-ph="weight" data-weight="1" aria-pressed="${w === 1}">小</button>
+            <button type="button" class="btn sm${w === 2 ? ' on' : ''}" data-ph="weight" data-weight="2" aria-pressed="${w === 2}">中</button>
+            <button type="button" class="btn sm${w === 3 ? ' on' : ''}" data-ph="weight" data-weight="3" aria-pressed="${w === 3}">大</button>
+          </span>
+          <button type="button" class="btn sm iconbtn" data-ph="more" aria-label="更多操作" aria-expanded="false" aria-haspopup="true">⋯</button>
+          <button type="button" class="btn sm iconbtn danger" data-ph="rm" aria-label="移除">✕</button>
+          <div class="phmenu" hidden>
+            <button type="button" class="btn sm" data-ph="left" ${ii === 0 ? 'disabled' : ''}>本頁往前</button>
+            <button type="button" class="btn sm" data-ph="right" ${ii === ids.length - 1 ? 'disabled' : ''}>本頁往後</button>
+            <button type="button" class="btn sm" data-ph="prev" ${pi === 0 ? 'disabled' : ''}>移到上一頁</button>
+            <button type="button" class="btn sm" data-ph="next" ${lastPage && ids.length === 1 ? 'disabled' : ''}>移到下一頁</button>
+            <button type="button" class="btn sm" data-ph="split" ${ii === 0 ? 'disabled' : ''}>從這張起新頁</button>
+          </div>
         </div>`;
       li.querySelector('.name').textContent = rec.file.name;
-      if (rec.url) {
+      if (rec.src) {
+        const cv = document.createElement('canvas');
+        paintThumb(cv, rec, 48);
+        li.querySelector('.thumb').appendChild(cv);
+      } else if (rec.url) {
         const im = document.createElement('img');
         im.src = rec.url; im.alt = '';
         li.querySelector('.thumb').appendChild(im);
@@ -131,6 +150,11 @@ export function renderPageCards(root, state, photos, { captions = true, onChange
   });
 }
 
+function closeMenus(root) {
+  root.querySelectorAll('.phmenu').forEach((m) => { m.hidden = true; m.classList.remove('open'); });
+  root.querySelectorAll('[data-ph="more"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+}
+
 export function bindPageCards(root, state, handlers) {
   root.addEventListener('click', (e) => {
     const pb = e.target.closest('button[data-page-act]');
@@ -142,10 +166,33 @@ export function bindPageCards(root, state, handlers) {
       handlers.onChange && handlers.onChange();
       return;
     }
-    const b = e.target.closest('button[data-ph]'); if (!b) return;
+    const b = e.target.closest('button[data-ph]');
+    if (!b) { closeMenus(root); return; }
     const li = b.closest('li'); const id = +li.dataset.id;
     const act = b.dataset.ph;
+    if (act === 'more') {
+      const menu = li.querySelector('.phmenu');
+      const open = menu.hidden;
+      closeMenus(root);
+      if (open) {
+        menu.hidden = false;
+        menu.classList.add('open');
+        b.setAttribute('aria-expanded', 'true');
+      }
+      return;
+    }
+    const rec = handlers.getPhoto && handlers.getPhoto(id);
     if (act === 'rm') { handlers.onRemove && handlers.onRemove(id); return; }
+    if (act === 'rotL' || act === 'rotR') {
+      if (rec) rec.rot = (normRot(rec) + (act === 'rotR' ? 90 : 270)) % 360;
+      handlers.onChange && handlers.onChange();
+      return;
+    }
+    if (act === 'weight') {
+      if (rec) rec.weight = +b.dataset.weight;
+      handlers.onChange && handlers.onChange();
+      return;
+    }
     if (act === 'split') splitAt(state, id);
     else movePhoto(state, id, act);
     handlers.onChange && handlers.onChange();
